@@ -1,0 +1,63 @@
+% !TeX encoding = UTF-8
+%%
+%% 北京大学学位论文原创性声明和使用授权说明
+%%
+%% 全校统一格式与内容，声明文字不得改动。文字与研究生院发布的同名文件一致，版式按
+%% 《博士研究生学位论文格式模板(2024)》：行距取其 1.5 倍行距 23.4pt，各段的缩进与
+%% 间距、项目符号与方框的大小按该模板设定。
+%% 终稿中签字页的用法见 main.tex 末尾的注释与 README“提交终稿”一节。
+%%
+
+\chapter{北京大学学位论文原创性声明和使用授权说明}
+% 本页保留页眉、不显示页码（写作指南 1.11“页面设置”）；\thispagestyle 只作用于当前页。
+\thispagestyle{pkudeclaration}
+
+\begin{pkudeclarationpage}[23.4pt]
+
+% 局部命令，随环境结束失效
+\newcommand{\declarationtitle}[1]{{\centering{\zihao{4}\songtibf{#1}}\par}}
+\newcommand{\declarationbullet}{\raisebox{-0.02em}{\scalebox{1.35}{●}}}
+% 授权年限前的方框同该模板中宋体的“□”：小四号时外框约 8.6pt、线宽约 0.48pt，底边在基线上
+\newcommand{\authbox}{\makebox[1em][c]{\raisebox{0.04em}{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.04em}\fbox{\rule{0pt}{0.635em}\rule{0.635em}{0pt}}}}}
+
+\vspace{9pt}
+\declarationtitle{原创性声明}
+\vspace{19pt}
+
+本人郑重声明：所呈交的学位论文，是本人在导师的指导下，独立进行研究工作所取得的成果。除文中已经注明引用的内容外，本论文不含任何其他个人或集体已经发表或撰写过的作品或成果。对本文的研究做出重要贡献的个人和集体，均已在文中以明确方式标明。本声明的法律结果由本人承担。
+
+\vspace{24pt}
+\noindent\hspace*{10.5em}论文作者签名：\hspace{5em}日期：\hspace{2.5em}年\hspace{1.5em}月\hspace{1.5em}日
+
+\vspace{36pt}
+\declarationtitle{学位论文使用授权说明}
+\vspace{-2pt}
+{\centering{\zihao{-5}（必须装订在提交学校图书馆的印刷本）}\par}
+\vspace{21pt}
+
+\noindent\hspace*{2.45em}本人完全了解北京大学关于收集、保存、使用学位论文的规定，即：
+
+\begin{list}{\makebox[1.75em][l]{\declarationbullet}}{%
+  \setlength{\leftmargin}{3.75em}%
+  \setlength{\labelwidth}{1.75em}%
+  \setlength{\labelsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \setlength{\partopsep}{0pt}%
+  \setlength{\itemsep}{0pt}%
+  \setlength{\parsep}{0pt}}
+  \item 按照学校要求提交学位论文的印刷本和电子版本；
+  \item 学校有权保存学位论文的印刷本和电子版，并提供目录检索与阅览服务，在校园网上提供服务；
+  \item 学校可以采用影印、缩印、数字化或其它复制手段保存论文；
+  \item 因某种特殊原因需要延迟发布学位论文电子版，授权学校\authbox 一年/\authbox 两年/\authbox 三年以后，在校园网上全文发布。
+\end{list}
+
+\vspace{12pt}
+\noindent\hspace*{8em}（保密论文在解密后遵守此规定）
+
+\vspace{47.5pt}
+\noindent\hspace*{10em}论文作者签名：\hspace{4.5em}导师签名：
+
+\vspace{4.5pt}
+{\centering 日期：\hspace{2.5em}年\hspace{1.5em}月\hspace{1.5em}日\par}
+
+\end{pkudeclarationpage}

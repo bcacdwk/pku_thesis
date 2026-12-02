@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.image }})
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['texlive/texlive:latest', 'texlive/texlive:TL2023-historic']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure python3
+        run: command -v python3 || (apt-get update && apt-get install -y --no-install-recommends python3)
+      - name: Compile
+        run: latexmk main.tex
+      - name: Self check
+        run: python3 check.py
+      - name: Upload main.pdf
+        if: matrix.image == 'texlive/texlive:latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: main-pdf
+          path: main.pdf
+
+  variants:
+    name: variant (${{ matrix.option }})
+    strategy:
+      fail-fast: false
+      matrix:
+        option: [master, anonymous]
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile
+        run: latexmk -usepretex='\PassOptionsToClass{${{ matrix.option }}}{pkuthesis}' -jobname=main-${{ matrix.option }} main.tex
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, variants]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: main-pdf
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: main.pdf

@@ -1,0 +1,32 @@
+name: 格式问题
+description: 排版结果与写作指南或 2024 Word 模板不一致
+labels: [format]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: 写作指南条目或 2024 Word 模板页码
+      description: 《北京大学研究生学位论文写作指南》中的条目编号与名称（全文见 `docs/`，`chapters/chap03.tex` 是其第一、三章的转录），或 `docs/` 中博士、硕士 Word 格式模板(2024)的页码。
+      placeholder: 如“1.11 页面设置”；2024 Word 模板第 4 页
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: 当前输出
+      description: 模板输出的截图（可直接粘贴图片），注明所在的 PDF 页码。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望效果
+      description: 写作指南原文、2024 Word 模板对应位置的截图，或期望的具体数值。
+    validations:
+      required: true
+  - type: input
+    id: options
+    attributes:
+      label: 类选项与模板版本
+      description: '`\documentclass` 的选项，以及 `.build/main.log` 中 `Document Class: pkuthesis` 一行。'
+      placeholder: '[doctor]；2026/12/03 v1.0.0'

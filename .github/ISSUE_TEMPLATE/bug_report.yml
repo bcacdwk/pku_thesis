@@ -1,0 +1,62 @@
+name: 编译问题
+description: 编译失败、报错，或输出与预期不符
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先在仓库根目录运行 `python3 check.py --build`，并查看 README 的“常见问题”一节。
+  - type: input
+    id: os
+    attributes:
+      label: 操作系统
+      placeholder: macOS 15 / Windows 11 / Ubuntu 24.04
+    validations:
+      required: true
+  - type: input
+    id: tex
+    attributes:
+      label: TeX 发行版与版本
+      description: 运行 `xelatex --version` 与 `latexmk -v`，各粘贴第一行。
+      placeholder: TeX Live 2026；XeTeX 3.141592653-2.6-0.999998；Latexmk 4.88
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: 编译方式
+      options:
+        - 命令行 latexmk main.tex
+        - VS Code（LaTeX Workshop）
+        - TeXstudio
+        - Overleaf
+        - 其他（在下方说明）
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 模板版本
+      description: '见 `.build/main.log` 中 `Document Class: pkuthesis` 一行。'
+      placeholder: 2026/12/03 v1.0.0
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么，期望的结果是什么。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 最小复现
+      description: 能复现问题的最少改动（相对于模板自带的示例），或一个最小的源码片段。
+      render: latex
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: 日志片段
+      description: '`.build/main.log` 中第一处错误前后的内容，或 `python3 check.py` 的输出。'
+      render: text

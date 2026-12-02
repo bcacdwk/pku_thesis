@@ -1,0 +1,40 @@
+% !TeX encoding = UTF-8
+%%
+%% 封面信息
+%%
+%% 中文字段用于封面，英文字段用于英文摘要页，末尾的 \makecover 排版封面。
+%% 未填写的字段在封面上保留标签与下划线。
+%%
+
+% ===== 中文封面 =====
+\ctitlefirstline{某某材料的结构调控}
+\ctitlesecondline{与性能研究}            % 题目一行写得下时删去本行
+\cauthor{张三}
+\cnumber{2201110000}
+\caffiliation{某某学院}
+\csubject{某某专业}
+\cresearchfield{某某方向}
+\csupervisor{李四\ 教授}
+% \cassosupervisor{王五\ 副教授}         % 副导师：封面增加“副指导教师”一行
+% \ccosupervisor{赵六\ 研究员}           % 联合导师：封面增加“联合导师”一行
+\cdegreetype{academic}                   % 学术学位；专业学位写 professional
+\cdate{二〇二七}{五}                     % 完成年月，用汉字书写
+
+% ===== 匿名评阅封面 =====
+% 以下三项只在 anonymous 选项下显示；中文题目、英文题目、学位类型与日期
+% 取自本文件的其他字段。研究生院《研究生提交抽评学位论文相关注意事项》（见 docs/）
+% 要求使用匿名评阅封面，封面信息包含中英文题目、一级学科、二级学科、论文编号四项。
+% 留空的项目在封面上留白，打印后手填。
+\cfirstdiscipline{某某}                  % 一级学科
+\cseconddiscipline{某某}                 % 二级学科
+\cthesisnumber{}                         % 论文编号：在校内门户提交论文信息时由系统生成，以 L 开头
+
+% ===== 英文摘要页 =====
+\etitle{Structural Regulation and Properties of XX Materials}
+\eauthor{ZHANG San}
+\esubject{Major}
+\esupervisor{Prof.\ LI Si}                  % 排为 Supervised by …（博士）或 Directed by …（硕士）
+% \eassosupervisor{Assoc.\ Prof.\ WANG Wu}  % 副导师
+% \ecosupervisor{Prof.\ ZHAO Liu}           % 联合导师
+
+\makecover

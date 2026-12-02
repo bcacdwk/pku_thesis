@@ -1,0 +1,282 @@
+% !TeX encoding = UTF-8
+%%
+%% 第二章 LaTeX 写作示例与常用排版
+%%
+%% 演示图、表、公式、定理、列表、算法、代码、单位、化学式、引用、脚注与交叉引用的
+%% 写法，可复制到实际章节中修改使用。正式论文中删除本章。
+%%
+
+\chapter[LaTeX 写作示例与常用排版]{LaTeX 写作示例与常用排版\protect\footnote{本章仅演示常见内容的 LaTeX 写法，正式论文中删除本章。}}
+\label{chap:latex-examples}
+
+本章给出学位论文写作中常见的 LaTeX 示例，包括图、表、公式、定理、列表、算法、代码、单位、化学式、引用和脚注。示例尽量保持短小，便于复制到实际章节中修改使用。学校格式要求的文字说明见第\ref{chap:format}章。
+
+\section{图片与子图}
+\label{sec:latex-figures}
+
+图片标题置于图片下方。建议用 \texttt{width} 按 \texttt{\textbackslash linewidth} 的比例设定图片宽度，不用 \texttt{scale} 固定缩放比例，这样更换图片文件后图的大小不变。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.44\linewidth]{example-a.pdf}
+  \caption{单张图片示例}
+  \label{fig:single-figure}
+\end{figure}
+
+图表序号按章编号，如图~\ref{fig:single-figure}~表示第二章第1幅图。正文中用 \texttt{\textbackslash ref} 引用图片，写成“图~\ref{fig:single-figure}”。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.47\linewidth}
+    \centering
+    \includegraphics[width=0.84\linewidth]{example-a.pdf}
+    \caption{初始能量 $E=1$ 的能量曲线}
+    \label{fig:subfigure-low-energy}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.47\linewidth}
+    \centering
+    \includegraphics[width=0.84\linewidth]{example-b.pdf}
+    \caption{初始能量 $E=100$ 的能量曲线}
+    \label{fig:subfigure-high-energy}
+  \end{subfigure}
+  \caption{由两个子图组成的图片示例}
+  \label{fig:two-figures}
+\end{figure}
+
+如果一个图由两个或两个以上分图组成时，各分图分别以(a)、(b)、(c)……作为图序，并须有分图名。也可以单独引用某个子图，例如图~\ref{fig:subfigure-low-energy}。
+
+需要中英文对照的图名时，用 \texttt{\textbackslash bicaption\{中文题名\}\{英文题名\}} 代替 \texttt{\textbackslash caption}，英文题注另起一行排在中文题注下方，如图~\ref{fig:bilingual-caption}；表格的用法相同。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.44\linewidth]{example-b.pdf}
+  \bicaption{初始能量较高时的能量曲线}{Energy evolution at a high initial energy}
+  \label{fig:bilingual-caption}
+\end{figure}
+
+\section{表格与长表格}
+\label{sec:latex-tables}
+
+表格标题置于表格上方。一般论文表格推荐使用三线表，避免过多竖线。表头各栏目与表体字号相同，可用 \texttt{\textbackslash heiti} 排为黑体，全文统一。
+
+\begin{table}[htbp]
+  \centering
+  \caption{三线表示例}
+  \label{tab:basic-table}
+  \begin{tabular}{ccc}
+    \toprule
+    \heiti 类型 & \heiti 线性稳定性临界参数 & \heiti 能量稳定性临界参数 \\
+    \midrule
+    平面 Poiseuille 流 & 5772.22 & 49.60  \\
+    平面 Couette 流 & 稳定 & 20.7 \\
+    管流 & 对于轴对称扰动稳定 & 81.49 \\
+    Rayleigh--Bénard 对流 & 657.5 & 657.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+如果表格中有较长文字，可以用 \texttt{p\{...\}} 指定列宽，使文字自动换行。
+
+\begin{table}[htbp]
+  \centering
+  \caption{含长文本列的表格示例}
+  \label{tab:text-table}
+  \begin{tabular}{p{0.22\linewidth}p{0.62\linewidth}}
+    \toprule
+    \heiti 项目 & \heiti 说明 \\
+    \midrule
+    数据来源 & 说明数据来源、采样方式和预处理步骤，避免把过长文字挤在普通居中列中。\\
+    模型设定 & 说明模型假设、边界条件以及参数取值范围。\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表中需要附注时，把表格放进 \texttt{threeparttable} 环境，在表内用 \texttt{\textbackslash tnote\{a\}} 标注，在 \texttt{tablenotes} 中按英文小写字母顺序写出附注；资料来源用 \texttt{\textbackslash pkutablesource} 写在表格之后，如表~\ref{tab:notes-and-source}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{带附注与资料来源的表格示例}
+  \label{tab:notes-and-source}
+  \begin{threeparttable}
+    \begin{tabular}{ccc}
+      \toprule
+      {\heiti 流动类型} & {\heiti 线性临界雷诺数}\tnote{a} & {\heiti 转捩雷诺数}\tnote{b} \\
+      \midrule
+      平面 Poiseuille 流 & 5772 & 约 1000 \\
+      管流 & 线性稳定 & 约 2040 \\
+      \bottomrule
+    \end{tabular}
+    \begin{tablenotes}
+      \item[a] 由线性稳定性理论得到。
+      \item[b] 湍流能够持续存在的最低雷诺数。
+    \end{tablenotes}
+    \pkutablesource{资料来源：根据文献\ucite{drazin2004hydrodynamic,avila2011onset}整理。}
+  \end{threeparttable}
+\end{table}
+
+如果表格需要跨页，可以使用 \texttt{longtable}。跨页表格不放在 \texttt{table} 浮动体中。
+
+\begin{longtable}{p{0.18\linewidth}p{0.68\linewidth}}
+  \caption{跨页表格的最小示例}
+  \label{tab:longtable-example}\\
+  \toprule
+  \heiti 符号 & \heiti 含义 \\
+  \midrule
+  \endfirsthead
+  \caption*{续表\thetable\quad 跨页表格的最小示例}\\
+  \toprule
+  \heiti 符号 & \heiti 含义 \\
+  \midrule
+  \endhead
+  $u$ & 速度在水平方向的分量。\\
+  $v$ & 速度在竖直方向的分量。\\
+  $p$ & 压力变量。\\
+  $\rho$ & 流体密度。\\
+  $\nu$ & 运动黏度。\\
+  \bottomrule
+\end{longtable}
+
+\section{公式与数学排版}
+\label{sec:latex-equations}
+
+行内公式用于短表达式，例如 $T_{\infty}(s)=T_{\infty}(0)+Ns$。重要或较长公式应单独成行并编号，例如式~\eqref{eq:boussinesq-example}。
+
+\begin{equation}
+\label{eq:boussinesq-example}
+  \left\{
+  \begin{aligned}
+    \frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} &= 0, \\
+    \frac{\partial u}{\partial t} + (\bm{u} \cdot \nabla)u
+      &= -\frac{\partial p}{\partial x} + \frac{1}{\operatorname{Re}}\nabla^2 u, \\
+    \frac{\partial v}{\partial t} + (\bm{u} \cdot \nabla)v
+      &= -\frac{\partial p}{\partial y} + \frac{1}{\operatorname{Re}}\nabla^2 v.
+  \end{aligned}
+  \right.
+\end{equation}
+
+多行推导可以使用 \texttt{aligned} 环境。常数和函数名应使用直立体，例如 $\mathrm{e}^{\mathrm{i}\theta}$、$\operatorname{rank}(\mathbf{A})$。向量用 \texttt{\textbackslash bm} 排为粗斜体，如 $\bm{u}$；矩阵用 \texttt{\textbackslash mathbf} 排为直立粗体，如 $\mathbf{A}$；集合可以使用 $\mathbb{R}$。
+
+\begin{equation}
+\label{eq:matrix-example}
+  \mathbf{A}\bm{x} =
+  \begin{bmatrix}
+    1 & 0 & 0 \\
+    0 & 1 & 0 \\
+    0 & 0 & 1
+  \end{bmatrix}
+  \begin{bmatrix}
+    x_1 \\ x_2 \\ x_3
+  \end{bmatrix}.
+\end{equation}
+
+\subsection{花体字母示例}
+
+模板中 \texttt{\textbackslash mathcal} 与 \texttt{\textbackslash mathscr} 是两套不同的花体字母，可用来区分算子、泛函、函数空间或变换等符号。下面给出两组命令的字母效果：
+
+\begin{equation}
+  \mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+\end{equation}
+
+\begin{equation}
+  \mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}
+\end{equation}
+
+在正文公式中可以按语义选择命令，例如用 $\mathcal{L}$ 表示泛函或算子，用 $\mathscr{F}$ 表示傅里叶变换：
+\begin{equation}
+  \mathcal{L}(f)=\int_{\Omega}\mathcal{A}(x)\,\mathrm{d}\mu(x),
+  \qquad
+  \mathscr{F}\{f\}(\xi)=\int_{\mathbb{R}^n} f(x)\mathrm{e}^{-2\pi\mathrm{i}x\cdot\xi}\,\mathrm{d}x.
+\end{equation}
+
+\section{定理、证明与例}
+\label{sec:latex-theorems}
+
+模板预定义了常用中文定理环境。定理、定义、命题、引理、推论等共享按章编号的计数器。
+
+\begin{definition}
+若序列 $\{a_n\}$ 满足对任意 $\epsilon>0$，存在正整数 $N$，使得当 $n>N$ 时有 $|a_n-a|<\epsilon$，则称 $\{a_n\}$ 收敛到 $a$。
+\end{definition}
+
+\begin{theorem}
+\label{thm:limit-unique}
+若数列极限存在，则极限唯一。
+\end{theorem}
+
+\begin{proof}
+假设数列同时收敛到 $a$ 和 $b$。由三角不等式可得
+\[
+  |a-b| \leq |a-a_n| + |a_n-b|.
+\]
+令 $n$ 足够大，右端可任意小，因此 $a=b$。
+\end{proof}
+
+\begin{example}
+定理~\ref{thm:limit-unique}~说明，同一个收敛数列不会有两个不同的极限。
+\end{example}
+
+\section{列表}
+\label{sec:latex-lists}
+
+列表与正文同为固定行距 20 磅，条目之间不加额外间距。编号列表默认以“(1)”“(2)”编号：
+
+\begin{enumerate}
+  \item 建立物理模型并给出控制方程；
+  \item 选择数值方法并验证网格无关性；
+  \item 分析计算结果。
+\end{enumerate}
+
+需要其他编号样式时，在环境名后的方括号中写 \texttt{enumitem} 宏包的选项，下面的列表用 \texttt{label} 选项设为字母编号：
+
+\begin{enumerate}[label=(\alph*)]
+  \item 线性稳定性分析；
+  \item 非线性数值模拟。
+\end{enumerate}
+
+\section{引用与脚注}
+\label{sec:latex-citations-footnotes}
+
+参考文献使用 BibTeX 管理，各类文献的写法见附录~\ref{app:references}。模板采用 GB/T 7714 顺序编码制，正文中使用 \texttt{\textbackslash cite} 即可得到上标引用，例如\cite{drazin2004hydrodynamic}；多篇文献可写作\cite{avila2011onset,chevalier2007simson,denzler1999study}。序号作为句子成分（如“文献[3]指出”）或在图表标题中时，使用 \texttt{\textbackslash ucite} 输出行内序号，例如文献\ucite{drazin2004hydrodynamic}系统讨论了流动稳定性理论。
+
+脚注直接使用 \texttt{\textbackslash footnote}，编号自动为带圈数字。\footnote{这是一个脚注示例。脚注编号按页重新开始。}脚注内容不宜过长；若注释内容与正文关系密切，通常应写入正文。
+
+\section{算法与代码}
+\label{sec:latex-algorithms-code}
+
+算法可使用 \texttt{algorithm2e}。伪代码应突出输入、输出和关键步骤，不宜把完整程序直接放入正文。算法与代码均按章编号，引用时写作“算法~\ref{alg:iteration}”“代码~\ref{lst:python-example}”。
+
+\begin{algorithm}[htbp]
+  \caption{迭代求解算法示例}
+  \label{alg:iteration}
+  \KwIn{初值 $x_0$，容差 $\epsilon$，最大迭代次数 $K$}
+  \KwOut{近似解 $x_k$}
+  \For{$k \leftarrow 0$ \KwTo $K$}{
+    计算搜索方向 $d_k$\;
+    更新 $x_{k+1} \leftarrow x_k + d_k$\;
+    \If{$\|x_{k+1}-x_k\| < \epsilon$}{
+      \Return{$x_{k+1}$}\;
+    }
+  }
+\end{algorithm}
+
+短代码片段可以使用 \texttt{lstlisting}，加 \texttt{float} 选项后与图表一样浮动，不会在页面底部被拆开。较长代码建议放入附录或提供仓库链接。
+
+\begin{lstlisting}[float=htbp, language=Python, caption={Python 代码片段示例}, label={lst:python-example}]
+def square(x):
+    # 返回 x 的平方
+    return x * x
+
+values = [square(i) for i in range(5)]
+\end{lstlisting}
+
+\section{单位、化学式与符号}
+\label{sec:latex-units-chemistry-symbols}
+
+单位建议使用 \texttt{siunitx} 提供的命令统一格式，例如 \SI{9.8}{\meter\per\second\squared}、\SI{300}{\kelvin}。化学式可使用 \texttt{mhchem}，例如 \ce{H2O}、\ce{CO2}、\ce{Ca(OH)2}。
+
+如果论文中符号较多，可以在目录之后、正文之前设置主要符号对照表；如果符号较少，也可以在首次出现处说明。
+
+\section{附录与交叉引用}
+\label{sec:latex-appendix-crossref}
+
+正文中引用章时可直接写第\ref{chap:format}章；引用节、附录、图、表、式、定理、算法、代码等对象时，名称和编号之间建议使用 \texttt{\textasciitilde}，若编号后接正文词也可再加一个，标点前不额外添加。例如第\ref{chap:format}章、第~\ref{sec:latex-figures}~节、附录~\ref{app:references}、图~\ref{fig:single-figure}~所示、表~\ref{tab:basic-table}、式~\eqref{eq:boussinesq-example}、定理~\ref{thm:limit-unique}~说明、算法~\ref{alg:iteration}~给出、代码~\ref{lst:python-example}。公式、图、表、算法、代码都应使用 \texttt{\textbackslash label} 和 \texttt{\textbackslash ref} 建立交叉引用，避免手动维护编号。
