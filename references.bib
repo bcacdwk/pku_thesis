@@ -1,8 +1,11 @@
 %%
 %% 参考文献数据库（BibTeX，样式见 pkuthesis-numerical.bst）
 %%
-%% 作者、题名大小写、拼音姓名等的写法与各类文献的字段见附录 A
-%% （backmatter/appendix-a.tex），以下是附录中没有的几点：
+%% 作者、题名大小写等的写法与各类文献的字段见附录 A（backmatter/appendix-a.tex）。
+%% 汉语拼音人名按写作指南写全名：姓全大写，名不缩写，每个姓名整体放进一对大括号，
+%% 如 author = {{HE Kaiming} and {ZHANG Xiangyu}}；不加大括号时名会被样式缩写为首字母。
+%%
+%% 以下是附录中没有的几点：
 %% 1. 版次只写数字，如 edition = {2}。
 %% 2. 姓名前缀（de、von、van 等）与 Jr. 的写法：{de Lozar}, A.；Dendy, Jr., J. E.
 %% 3. 汉字之间的空格不会排出，需要保留时写作 ~：journal = {中国科学: 物理学~力学~天文学}。
@@ -60,7 +63,7 @@
 }
 
 @inproceedings{he2016deep,
-  author    = {HE, Kai Ming and ZHANG, Xiang Yu and REN, Shao Qing and SUN, Jian},
+  author    = {{HE Kaiming} and {ZHANG Xiangyu} and {REN Shaoqing} and {SUN Jian}},
   title     = {Deep residual learning for image recognition},
   booktitle = {Proceedings of the {IEEE} Conference on Computer Vision and Pattern Recognition},
   address   = {Las Vegas},

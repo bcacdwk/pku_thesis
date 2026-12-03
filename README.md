@@ -23,25 +23,28 @@
 > - 博士学位：<https://grs.pku.edu.cn/xwgz11/xwsy11/bsxw111/clxz09/index.htm>
 > - 硕士学位：<https://grs.pku.edu.cn/xwgz11/xwsy11/ssxw111/clxz08/index.htm>
 >
-> 其中《博士研究生学位审批材料整理要求》不在这两个页面上，它只涉及答辩后整理归档的材料，与论文格式无关。
+> 其中《博士研究生学位审批材料整理要求》是院系内部的整理要求，不在这两个页面上，只涉及答辩后整理归档的材料，与论文格式无关。
 >
 > 学校文件如有更新，欢迎提交 PR。
 
 > [!WARNING]
 > **使用前请务必看清所在学院的要求**
 >
+> - 本模板由个人维护，为非官方模板，未经研究生院审定。
 > - 作者本人是学术学位博士，对学术博士论文的格式核对得最多；专业学位博士和硕士同学请自行把握版式（`docs/` 中的格式模板与写作指南均由作者从研究生院官网下载，可以放心参考）。
 > - 各学院的要求不尽相同，附加页材料、匿名评阅等方面差别尤其大；本模板也没有考虑涉密论文。
 > - 因此，本模板只与研究生院的统一要求相符，不能作为各学院的严格参照。请大家务必自行核对所在学院的要求。
 >
 > 发现问题或 bug，欢迎提交 [issue](https://github.com/bcacdwk/pku_thesis/issues) 和 PR。我们会持续维护这个模板，方便今后的同学撰写学位论文；后续也会考虑与研究生院的老师沟通，同步维护这个 LaTeX 模板。
 
+**适用范围**：本模板不支持英文学位论文，参考文献只实现顺序编码制、不支持著者-出版年制。涉密论文另见研究生院[博士学位材料下载页](https://grs.pku.edu.cn/xwgz11/xwsy11/bsxw111/clxz09/index.htm)上的《北京大学涉密学位论文申请审核表》《北京大学涉密学位论文保密协议》《北京大学确定密级和保密期限的通知》，以及写作指南第三章第 7 条（涉密学位论文应到保密办公室指定的地点装订）。
+
 ## 特性
 
-- 按《北京大学研究生学位论文写作指南》（学位办公室，2014；下称写作指南）实现页面设置、各级标题、正文、页眉页脚、目录、图表与公式、脚注和参考文献的格式；写作指南未规定的细节参照研究生院的博士、硕士 Word 格式模板(2024)（下称 2024 Word 模板；[博士](<docs/博士研究生学位论文格式模板(2024).doc>)、[硕士](<docs/硕士研究生学位论文格式模板(2024).doc>)）。两份 Word 模板有意区分的只有三处：封面题名、偶数页页眉、英文摘要页导师行；硕士模板的目录仍为旧版五号字，本模板按写作指南排为小四号。
+- 按《北京大学研究生学位论文写作指南》（学位办公室，2014；下称写作指南）实现页面设置、各级标题、正文、页眉页脚、目录、图表与公式、脚注和参考文献的格式；写作指南未规定的细节参照研究生院的博士、硕士 Word 格式模板(2024)（下称 2024 Word 模板；[博士](<docs/博士研究生学位论文格式模板(2024).doc>)、[硕士](<docs/硕士研究生学位论文格式模板(2024).doc>)）。写作指南与 2024 Word 模板不一致的少数几处（如页码字号）跟随 2024 Word 模板；本模板自定的做法在示例第三章以“本模板”开头的脚注中说明。两份 Word 模板有意区分的只有三处：封面题名、偶数页页眉、英文摘要页导师行；硕士模板的目录仍为旧版五号字，本模板按写作指南排为小四号。
 - 博士、硕士与匿名评审版用类选项切换，同一份源码即可生成。
 - 格式集中在 `pkuthesis.cls` 中，内容文件只写内容。
-- 仓库附带所需字体，在 macOS、Windows、Linux 与 Overleaf 上得到相同的字形。
+- 仓库附带所需字体，在 macOS、Windows 与 Linux 上得到相同的字形。
 - 提供中文定理环境、按章编号的算法与代码、中英文双语图表题、表注与资料来源。
 - `latexmk main.tex` 一键编译；`check.py` 检查交叉引用、文献、插图和编译日志。
 
@@ -49,7 +52,7 @@
 
 ### 获取模板
 
-- 在仓库页面点击 **Use this template**，选择 **Create a new repository**，并把可见性设为 **Private**。论文在答辩、公开之前不宜放在公开仓库中；不要用 Fork，公开仓库的 Fork 也是公开的。
+- 在仓库页面点击 **Use this template**，选择 **Create a new repository**，并把可见性设为 **Private**。论文在答辩、公开之前不宜放在公开仓库中；不要用 Fork，公开仓库的 Fork 也是公开的。新仓库会带上示例 `main.pdf` 与 GitHub Actions 工作流，处理方法见[常见问题](#常见问题)。
 - 不用 git 时，点击 **Code**，选择 **Download ZIP**。
 
 ### 环境要求
@@ -72,11 +75,15 @@ latexmk 从当前目录读取项目配置 `.latexmkrc`，因此必须在仓库�
 
 ### Overleaf
 
+不建议使用 Overleaf，请在本地编译。Overleaf 免费账户的编译时限为 10 秒（2025 年起），本模板完整编译需要多次运行 XeLaTeX 与 BibTeX，并加载 `fonts/` 中约 55 MB 的字体，免费账户很可能超时。
+
+付费账户的编译时限更长，可以使用：
+
 1. 在 GitHub 页面点击 **Code**，选择 **Download ZIP**；然后在 Overleaf 中点击 **New Project**，选择 **Upload Project**，上传该压缩包（含 `fonts/` 中的字体）。
 2. 在 **Menu** 中把 Compiler 设为 **XeLaTeX**（Overleaf 默认为 pdfLaTeX，必须手动修改），TeX Live version 选 2023 或更新的版本。
 3. Main document 设为 `main.tex`，点击 Recompile。
 
-Overleaf 免费账户的编译时限较短，完整编译可能超时。可以先用[草稿模式或 `\includeonly`](#编译加速) 缩短编译时间，或在本地编译。
+Overleaf 上不能运行 `check.py`；编译日志在 Recompile 旁的 **Logs and output files** 中查看。
 
 ### 编辑器
 
@@ -90,7 +97,7 @@ Overleaf 免费账户的编译时限较短，完整编译可能超时。可以�
 ### 文件结构
 
 ```text
-pkuthesis/
+pku_thesis/
 ├── main.tex                    入口文件：类选项与各部分的顺序
 ├── main.pdf                    示例输出
 ├── pkuthesis.cls               文档类，全部格式定义
@@ -130,10 +137,10 @@ pkuthesis/
 
 - [北京大学研究生学位论文写作指南.pdf](<docs/北京大学研究生学位论文写作指南.pdf>)：学位办公室 2014 年编写，是本模板的格式依据。第一章“内容及格式”与第三章“打印和装订要求”是格式要求，`chapters/chap03.tex` 是这两章的转录，其中带“非写作指南内容”标签的内容不属于写作指南；第二章是论文主要部分的写法；附录 A 是参考文献著录规则。
 - [博士研究生学位论文格式模板(2024).doc](<docs/博士研究生学位论文格式模板(2024).doc>)、[硕士研究生学位论文格式模板(2024).doc](<docs/硕士研究生学位论文格式模板(2024).doc>)：博士、硕士 Word 格式模板，写作指南未规定的细节以它们为准。
-- [博士学位论文匿名评阅论文封面(2024).doc](<docs/博士学位论文匿名评阅论文封面(2024).doc>)：匿名评阅封面，见[匿名评审版](#匿名评审版)。
-- [研究生提交抽评学位论文相关注意事项.pdf](<docs/研究生提交抽评学位论文相关注意事项.pdf>)：研究生院 2020 年发布，规定抽评（匿名评阅）论文的组成与封面必填项。
+- [博士学位论文匿名评阅论文封面(2024).doc](<docs/博士学位论文匿名评阅论文封面(2024).doc>)：研究生院博士学位材料下载页上的匿名评阅封面原件，见[匿名评审版](#匿名评审版)。
+- [研究生提交抽评学位论文相关注意事项.pdf](<docs/研究生提交抽评学位论文相关注意事项.pdf>)：研究生院发布（博士学位材料下载页标注日期为 2020-01-10），规定抽评（匿名评阅）论文的组成与封面必填项。
 - [版权声明.doc](<docs/版权声明.doc>)、[北京大学学位论文原创性声明和使用授权说明.doc](<docs/北京大学学位论文原创性声明和使用授权说明.doc>)：两份声明的单独文件，下载页标注“限重新申请学位使用”。文字与模板中的声明页相同；版式较旧，模板按 2024 Word 模板排版。
-- [博士研究生学位审批材料整理要求.doc](<docs/博士研究生学位审批材料整理要求.doc>)：答辩后整理归档的纸质材料清单，见[提交终稿](#提交终稿)。
+- [博士研究生学位审批材料整理要求.doc](<docs/博士研究生学位审批材料整理要求.doc>)：院系内部的整理要求，不在研究生院材料下载页上，各院系版本可能不同；列出答辩后整理归档的纸质材料，见[提交终稿](#提交终稿)。
 - `preview-*.png`：本文开头的预览图，由 `main.pdf` 生成。
 
 ### 开始写作前删除的示例内容
@@ -174,7 +181,7 @@ pkuthesis/
 
 研究生院《研究生提交抽评学位论文相关注意事项》（[docs/研究生提交抽评学位论文相关注意事项.pdf](<docs/研究生提交抽评学位论文相关注意事项.pdf>)）规定了抽评论文的组成，并要求必须使用匿名评阅封面，封面信息包含中英文题目、一级学科、二级学科、论文编号四项。论文编号在校内门户提交论文信息时由系统生成，以 L 开头。正文、附录中可能透露作者或导师身份的内容，需要自行检查。
 
-研究生院只发布了博士版匿名评阅封面（[docs/博士学位论文匿名评阅论文封面(2024).doc](<docs/博士学位论文匿名评阅论文封面(2024).doc>)）。`master` 选项下按同一格式把“博士”换成“硕士”；硕士论文是否匿名评阅、用什么封面，以院系要求为准。
+研究生院只发布了博士版匿名评阅封面（[docs/博士学位论文匿名评阅论文封面(2024).doc](<docs/博士学位论文匿名评阅论文封面(2024).doc>)），模板按这份原件排版，底部说明文字照录原文。`master` 选项下按同一格式把“博士”换成“硕士”；硕士论文是否匿名评阅、用什么封面，以院系要求为准。
 
 不修改 `main.tex` 也可以另外生成一份匿名版 `main-anonymous.pdf`（在 Windows 命令提示符中把单引号换成双引号）：
 
@@ -212,12 +219,13 @@ latexmk -usepretex='\PassOptionsToClass{anonymous}{pkuthesis}' -jobname=main-ano
 
 ### 参考文献
 
-模板使用 BibTeX 与 natbib，样式由文档类设置，`main.tex` 中只写 `\bibliography{references}`，不需要写 `\bibliographystyle`。写作指南允许顺序编码制和著者-出版年制两种标注方式（全文统一），本模板仅实现顺序编码制。
+模板使用 BibTeX 与 natbib，样式由文档类设置，`main.tex` 中只写 `\bibliography{references}`，不需要写 `\bibliographystyle`（写了会给出警告并被忽略）。写作指南允许顺序编码制和著者-出版年制两种标注方式（全文统一），本模板仅实现顺序编码制。
 
 - `\cite{key}` 输出上标编号；序号作为句子成分（如“文献[3]指出”）或在图表标题中时，用 `\ucite{key}` 输出行内编号。
 - 多次引用同一文献时只编一个序号，引文页码写在可选参数中，如 `\cite[15-17]{key}` 输出上标“[1]15-17”，页码在方括号外。
 - 多位作者一律用 `and` 分隔，中文作者同样如此；超过 3 位作者时自动输出“等”或“et al.”。
 - 著者姓名按 bib 中的大小写输出；需要保留大小写的专有名词、缩写在标题中用大括号保护，如 `{Couette}`。
+- 中国著者的汉语拼音姓名按写作指南附录 A.4.4(4)“名字不能缩写”著录全名，姓全大写，如“HE Kaiming”。GB/T 7714—2015 允许把名缩写为首字母，本模板按写作指南。在 bib 中把每个拼音姓名整体放进一对大括号，如 `author = {{HE Kaiming} and {ZHANG Xiangyu}}`，输出为“HE Kaiming, ZHANG Xiangyu”；不加大括号时，名会被样式缩写为首字母。
 - 各类文献的写法见附录 A 与 `references.bib` 开头的注释。
 
 ### 章节、附录与后置部分
@@ -240,11 +248,13 @@ latexmk -usepretex='\PassOptionsToClass{anonymous}{pkuthesis}' -jobname=main-ano
 
 ### 提交终稿
 
-具体以研究生院当期《关于研究生提交终版学位论文的通知》和院系通知为准。模板默认在致谢之后排出未签字的原创性声明和使用授权说明，与写作指南和 2024 Word 模板一致。
+本节依据研究生院《关于研究生提交终版学位论文的通知》（2026 年 6 月毕业批次）。该通知每批次重新发布，要求可能变化，提交时以当期通知和院系通知为准。写作指南（2014）与通知不一致之处，以当期通知为准：例如写作指南第三章脚注要求电子版“除不用签字外，内容应和纸质版完全一致”，而通知要求电子版只含论文主体，签字材料作为附件另行上传。
+
+模板默认在致谢之后排出未签字的原创性声明和使用授权说明，与写作指南和 2024 Word 模板一致。
 
 **电子版论文主体**：从封面到致谢，在校内门户上传到研究生院的学位论文提交系统。生成这一版时，注释掉 `main.tex` 中的 `\include{backmatter/originality}`。
 
-**附件**：研究生院近期通知要求的材料如下：
+**附件**：通知要求的材料如下：
 
 - 博士：《学位论文原创性声明和使用授权说明》《学位论文答辩委员会名单》《博士学位论文答辩委员会决议书》《提交终版学位论文承诺书》；
 - 硕士：《学位论文原创性声明和使用授权说明》《提交终版学位论文承诺书》。
@@ -261,7 +271,7 @@ latexmk -usepretex='\PassOptionsToClass{anonymous}{pkuthesis}' -jobname=main-ano
 
 `\includepdf` 插入的页面不带页眉页码；其余附件需要一并合排时，同样用 `\includepdf` 依次插入。
 
-**归档材料**：答辩后整理归档的纸质材料见 [docs/博士研究生学位审批材料整理要求.doc](<docs/博士研究生学位审批材料整理要求.doc>)。与论文有关的有两点：原创性声明需另签一份本人和导师手签的原件归档；答辩委员会决议书须为原件归档。
+**归档材料**：答辩后整理归档的纸质材料以院系要求为准，可参考 [docs/博士研究生学位审批材料整理要求.doc](<docs/博士研究生学位审批材料整理要求.doc>)（见[学校文件](#学校文件)）。按这份文件，与论文有关的有两点：原创性声明需另签一份本人和导师手签的原件归档；答辩委员会决议书须为原件归档。
 
 **封面纸色**：装订时按学位选用，博士青绿色，同等学力硕士黄绿色，其他硕士黄色（写作指南 1.1）。
 
@@ -285,9 +295,9 @@ latexmk -usepretex='\PassOptionsToClass{anonymous}{pkuthesis}' -jobname=main-ano
 | `master` | 硕士学位论文：以上文字中的“博士”换为“硕士”；英文摘要页导师行为 Directed by |
 | `anonymous` | 匿名评审版（见[匿名评审版](#匿名评审版)），可与 `doctor`、`master` 组合 |
 | `draft` | 草稿模式（见[编译加速](#编译加速)） |
-| `oneside`、`openany`、`10pt`、`11pt`、`fontset=…`、`zihao=…` | 给出警告后忽略：学位论文固定为双面排版、各章从奇数页开始、正文小四号，字体由模板配置 |
+| `oneside`、`openany`、`10pt`、`11pt`、`fontset=…`、`zihao=…` | 给出警告后忽略：本模板固定为双面排版、各章及各部分从奇数页开始、正文小四号，字体由模板配置 |
 
-其他选项传给 `ctexbook`。
+其他选项传给 `ctexbook`。双面排版与正文小四号依据写作指南（第三章：除封面和原创性声明外双面打印；1.7.2：正文小四号）；写作指南只要求每部分另起一页，从奇数页开始是本模板的做法。
 
 ### 封面与摘要字段
 
@@ -295,9 +305,9 @@ latexmk -usepretex='\PassOptionsToClass{anonymous}{pkuthesis}' -jobname=main-ano
 
 | 命令 | 内容 |
 |---|---|
-| `\ctitlefirstline{…}`、`\ctitlesecondline{…}` | 中文题目，分两行；第二行可省略。也用作匿名封面的中文题目与 PDF 标题 |
-| `\caffiliation{…}`、`\csubject{…}`、`\cauthor{…}`、`\cnumber{…}`、`\cresearchfield{…}`、`\csupervisor{…}` | 院系、专业、姓名、学号、研究方向、导师；未填写时封面仍显示标签与下划线 |
-| `\cassosupervisor{…}`、`\ccosupervisor{…}` | 副导师、联合导师；填写后封面增加一行“副指导教师：”“联合导师：” |
+| `\ctitlefirstline{…}`、`\ctitlesecondline{…}` | 中文题目，分两行；第二行可省略。每行不超过 11 个字，超出时该行折行，编译给出警告。也用作匿名封面的中文题目与 PDF 标题 |
+| `\caffiliation{…}`、`\csubject{…}`、`\cauthor{…}`、`\cnumber{…}`、`\cresearchfield{…}`、`\csupervisor{…}` | 院系、专业、姓名、学号、研究方向、导师；未填写时封面仍显示标签与下划线。每项不超过 13 个汉字，超出时编译给出警告 |
+| `\cassosupervisor{…}`、`\ccosupervisor{…}` | 副导师、联合导师；填写后封面增加一行“副指导教师：”“联合导师：”；每项不超过 13 个汉字，超出时编译给出警告 |
 | `\cdegreetype{academic}`、`\cdegreetype{professional}` | 勾选“学术学位”（默认）或“专业学位”，正式封面与匿名封面共用 |
 | `\cdate{<年>}{<月>}` | 汉字年份与月份，如 `\cdate{二〇二七}{五}` |
 | `\cfirstdiscipline{…}`、`\cseconddiscipline{…}`、`\cthesisnumber{…}` | 一级学科、二级学科、论文编号，只在匿名封面上显示 |
@@ -352,9 +362,9 @@ latexmk -usepretex='\PassOptionsToClass{anonymous}{pkuthesis}' -jobname=main-ano
 
 ## 字体
 
-仓库在 `fonts/` 中附带 Times New Roman、Arial 与宋体、黑体、楷体、仿宋共 12 个字体文件，不需要另装字体。缺少文件时模板会改用系统中的同名字体，系统中也没有时报错停止。数学字体与等宽字体由 TeX 发行版提供。
+仓库在 `fonts/` 中附带 Times New Roman、Arial 与宋体、黑体、楷体、仿宋共 12 个字体文件，不需要另装字体。缺少文件时模板会改用系统中的同名字体并给出警告，系统中也没有时报错停止。数学字体与等宽字体由 TeX 发行版提供。
 
-这些字体随 Microsoft Windows 提供，版权分别归 Monotype 与北京中易电子，不在本仓库许可证范围内。加载规则、文件清单、校验值与授权说明见 [fonts/README.md](fonts/README.md)。
+这些字体随 Microsoft Windows 提供，版权分别归 Monotype 与北京中易电子，不在本仓库许可证范围内。其授权只允许在文档中嵌入与打印；本仓库附带它们未获权利人授权，仅供非营利、非商业的学术论文写作自用。权利人提出要求时，将立即删除。加载规则、文件清单与校验值见 [fonts/README.md](fonts/README.md)。
 
 ## 格式自查
 
@@ -364,16 +374,19 @@ python3 check.py --build    # 先运行 latexmk main.tex，再检查
 python3 check.py --no-log   # 只做静态检查
 ```
 
-Windows 上可用 `py check.py`。脚本从 `main.tex` 出发，只检查经 `\input`、`\include` 实际引入的文件，注释掉的内容不计。
+Windows 上可用 `py check.py`。脚本从 `main.tex` 出发，只检查经 `\input`、`\include` 实际引入的文件，注释掉的内容与 `\iffalse … \fi`（或到同层的 `\else`）之间的内容不参与检查。
 
 计入问题数的检查项：
 
+- `\input`、`\include` 的 tex 文件是否存在、是否为 UTF-8 编码（不是时指出文件名，提示另存为 UTF-8）；
 - 未定义的交叉引用、重复定义的 label；
-- `\bibliography` 列出的 bib 文件是否存在、是否为 UTF-8 编码，引用的 key 是否存在，bib 中是否有重复的 key（不区分大小写）；
-- 找不到文件的插图（`\includegraphics`、`\includepdf`）；
-- 编译日志中的错误、缺字（字体中没有该字符）、未定义引用、重复 label、缺失文件，以及 bibtex 的警告与错误。
+- `\bibliography` 列出的 bib 文件是否存在、是否为 UTF-8 编码，条目的键后是否误用全角逗号，引用的 key 是否存在，bib 中是否有重复的 key（不区分大小写）；
+- 找不到文件的插图（`\includegraphics`、`\includepdf`），插图目录取各文件中 `\graphicspath` 所列的目录，都没有时为 `figures/`；
+- 编译日志中的错误、缺字（字体中没有该字符）、未定义引用、重复 label、缺失文件，以及 bibtex 的警告与错误，相同的只计一次。
 
-只作提示、不计入问题数的项目：源文件中的 `\yellowmark`、`\yellowmarkpar` 与红字；图片目录中未被插入的图片与非图片文件；编译日志中的 Overfull 与字体替换。
+文件路径用 `\` 分隔目录（如 `chapters\chap01`）时，报告为找不到文件，并提示改用 `/`。
+
+只作提示、不计入问题数的项目：源文件中的 `\yellowmark`、`\yellowmarkpar` 与红字；图片目录中未被插入的图片与非图片文件；编译日志中的 Overfull、字体替换与 pkuthesis 的警告（如封面字段超宽、改用系统字体、`\bibliographystyle` 被忽略）；全文还没有 `\cite` 时 bibtex 的 “I found no \citation commands”（列在“参考文献表（仅提示）”下，不影响退出码）。
 
 退出码：0 表示未发现问题；1 表示发现问题或编译失败；2 表示脚本自身出错或用法错误。
 
@@ -383,9 +396,31 @@ Windows 上可用 `py check.py`。脚本从 `main.tex` 出发，只检查经 `\i
 
 **用 pdfLaTeX 编译时报错。** 模板只支持 XeLaTeX，其他引擎会给出一条错误并停止。把编辑器的编译器设为 XeLaTeX，或在仓库根目录运行 `latexmk main.tex`。
 
+**在其他目录运行 latexmk 时找不到 `pkuthesis.cls`。** latexmk 只读取当前目录中的 `.latexmkrc`。在其他目录运行 `latexmk 路径/main.tex`（加 `-cd` 也一样）时不会读取这份配置，latexmk 改用 LaTeX 编译，报错 ``File `pkuthesis.cls' not found`` 或“本模板需要用 XeLaTeX 编译”。先进入仓库根目录（`main.tex` 所在目录）再运行 `latexmk main.tex`。
+
+**加载宏包时报错。** 文档类已加载常用宏包（见 `pkuthesis.cls` 第三部分与第二十二部分）。不带选项重复加载已有的宏包不会出错，但以下宏包或写法会冲突：
+
+| 不要写 | 原因 | 替代写法 |
+|---|---|---|
+| `\usepackage[colorlinks]{hyperref}` 等带选项加载 hyperref | 文档类已加载 hyperref，再次带选项加载报 “Option clash” | 在导言区用 `\hypersetup{…}` 修改，如 `\hypersetup{colorlinks, linkcolor=blue, citecolor=blue, urlcolor=blue}` |
+| `\usepackage[numbers,sort&compress]{natbib}` 等带选项加载 natbib；`cite`、`biblatex` | 文档类通过 gbt7714 加载了 natbib 并设置了引用格式 | 直接用 `\cite`、`\ucite`，见[参考文献](#参考文献) |
+| `subfigure`、`subfig` 宏包 | 文档类已加载 subcaption，这两个宏包与之冲突 | subcaption 的 `subfigure` 环境，第二章有示例 |
+| `algorithm`、`algpseudocode` 宏包 | 文档类已加载 algorithm2e；`algorithm` 宏包与之冲突，报 `\listofalgorithms already defined`，`algpseudocode` 通常与它配套使用 | algorithm2e 的 `algorithm` 环境与写法，第二章有示例 |
+| `amsthm` 宏包 | 文档类用 ntheorem 实现定理环境 | 内置的定理环境，或在导言区用 `\newtheorem` 新建，见[定理环境](#定理环境) |
+
+**写了 `\bibliographystyle` 后出现警告。** 参考文献样式由文档类设置，`main.tex` 中的 `\bibliographystyle{…}` 会被忽略并给出警告，删去这一行即可。
+
+**还没有引用文献时 BibTeX 报告 “I found no \citation commands”。** 正文中还没有 `\cite` 时，BibTeX 给出这条信息，参考文献表只有标题、没有条目，PDF 照常生成。`check.py` 把它列在“参考文献表（仅提示）”下，不计入问题数，不影响退出码；写出第一条引用并重新编译后即消失。
+
+**bib 条目有误时第一次编译没有生成 PDF。** bib 文件有语法错误（如漏写逗号、大括号不配对、键后误用全角逗号）时，BibTeX 报错，latexmk 随即停止，不生成或不更新 `main.pdf`。出错的行号见终端输出或 `.build/main.blg`，`python3 check.py` 也会列出；改正后重新编译。
+
+**封面题目排成了三行，或编译时提示封面某栏超宽。** 封面题目每行不超过 11 个字，信息栏每项不超过 13 个汉字，超出时该栏折行并给出警告。把题目的一部分移到 `\ctitlesecondline`，或缩短内容。
+
+**用 Use this template 创建的仓库里有 `main.pdf` 和 GitHub Actions。** 新仓库继承了模板的示例 `main.pdf` 与 CI 工作流（`.github/workflows/`），每次推送都会在 GitHub Actions 上编译；私有仓库会因此消耗账户的 Actions 分钟数。不需要时删除 `.github/workflows/` 目录。`main.pdf` 也受版本控制，每次提交都会把新生成的 PDF 存入历史；不需要时运行 `git rm --cached main.pdf`，并在 `.gitignore` 中加入一行 `/main.pdf`。
+
 **可以直接输入 ①② 吗？** 可以。①–⑩、⑴–⒇、⒈–⒛ 由宋体排出；⑪–⑳ 在宋体中没有字形，输入后会缺字，`check.py` 会在“缺字”一项中报告。
 
-**为什么有些页面完全空白？** 论文双面打印，模板让各章及各部分从奇数页开始，为此插入的空白页不印页眉和页码，属于正常现象。
+**为什么有些页面完全空白？** 论文双面打印，本模板让各章及各部分从奇数页开始（写作指南只要求每部分另起一页），为此插入的空白页不印页眉和页码，属于正常现象。
 
 **打印时尺寸不对。** 在打印对话框中选择“实际大小”（或缩放 100%），不要选“适合页面”。
 
@@ -395,7 +430,7 @@ Windows 上可用 `py check.py`。脚本从 `main.tex` 出发，只检查经 `\i
 
 **项目路径可以含空格或中文吗？** 可以，在 macOS 上测试过含空格和中文的路径，编译与 `check.py` 均正常。
 
-**缺少字体时报错。** 按错误提示把缺少的文件放回 `fonts/`，或在系统中安装同名字体，见 [fonts/README.md](fonts/README.md)。
+**缺少字体时报错或警告。** `fonts/` 中缺少文件、系统中装有同名字体时，模板改用系统字体并给出警告，系统字体的版本可能不同，字形可能与预期不一致；系统中也没有时报错。按提示把缺少的文件放回 `fonts/`，或在系统中安装同名字体，见 [fonts/README.md](fonts/README.md)。
 
 **怎样更新到新版模板？** 查看 [CHANGELOG.md](CHANGELOG.md) 中的用法变化，用新版的 `pkuthesis.cls`、`pkuthesis-numerical.bst` 替换论文中的同名文件，然后完整编译一次。
 
@@ -409,7 +444,7 @@ Windows 上可用 `py check.py`。脚本从 `main.tex` 出发，只检查经 `\i
 
 模板设计参考：
 
-- [pkuthss](https://github.com/CasperVector/pkuthss)：早期北大学位论文模板
+- [pkuthss](https://github.com/CasperVector/pkuthss)：北京大学学位论文 LaTeX 模板
 - [thuthesis](https://github.com/tuna/thuthesis)：清华大学学位论文模板
 
 ## 许可证
@@ -432,10 +467,13 @@ The Current Maintainer of this work is 邵瀚雍 (Hanyong Shao).
 
 LPPL 1.3c 全文见 [LICENSE](LICENSE)。本作品由以下文件组成，下文所列的第三方内容除外：`pkuthesis.cls`、`main.tex`、`references.bib`、`check.py`、`.latexmkrc`、`README.md`、`CHANGELOG.md`、`CONTRIBUTING.md`、`fonts/README.md`，`frontmatter/`、`chapters/`、`backmatter/` 中的 `.tex` 文件，`.github/` 中的文件、`.vscode/settings.json`、`.gitignore`、`.gitattributes`，以及 `figures/example-a.pdf`、`figures/example-b.pdf`。
 
+LPPL 只约束本模板；用本模板撰写的论文内容不受 LPPL 约束。
+
 第三方内容：
 
 - `pkuthesis-numerical.bst`：Zeping Lee 的 `gbt7714-numerical.bst` 的修改版，按 LPPL 1.3c 分发，修改说明见文件头。
 - `figures/logo.pdf`（北京大学校徽），以及 `docs/` 中的学校文件（见[学校文件](#学校文件)）：版权归北京大学。
-- `chapters/chap03.tex` 转录的写作指南条文及其中带“非写作指南内容”标签的内容，`frontmatter/copyright.tex` 与 `backmatter/originality.tex` 的声明文字，`pkuthesis.cls` 中匿名评阅封面底部的说明文字：版权归北京大学及北京大学工学院。
-- `fonts/` 中的字体文件：随 Microsoft Windows 提供，版权分别归 Monotype 与北京中易电子，见 [fonts/README.md](fonts/README.md)。
+- `chapters/chap03.tex` 转录的写作指南条文，`frontmatter/copyright.tex` 与 `backmatter/originality.tex` 的声明文字，`pkuthesis.cls` 中匿名评阅封面底部的说明文字，以及取自 2024 Word 模板的 `chapters/chap01.tex` 示例正文与 `backmatter/acknowledgements.tex` 示例致谢：版权归北京大学。
+- `chapters/chap03.tex` 中带“非写作指南内容”标签的内容、`backmatter/appendix-a.tex` 中的注意事项，以及 `CHANGELOG.md` 中北京大学工学院学位论文模板的历史记录：沿用自工学院模板，版权归工学院模板的历届维护者。
+- `fonts/` 中的字体文件：随 Microsoft Windows 提供，版权分别归 Monotype 与北京中易电子。其授权只允许在文档中嵌入与打印；本仓库附带它们未获权利人授权，仅供非营利、非商业的学术论文写作自用，权利人提出要求时将立即删除。见 [fonts/README.md](fonts/README.md)。
 - `main.pdf` 与 `docs/preview-*.png`：由上述文件编译生成的示例输出。

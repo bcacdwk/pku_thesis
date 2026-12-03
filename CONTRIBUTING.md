@@ -1,6 +1,6 @@
 # 参与贡献
 
-欢迎通过 [Issue](https://github.com/bcacdwk/pku_thesis/issues) 报告问题，通过 Pull Request 提交改进。报告编译问题或格式偏差时，请使用对应的 Issue 模板，附上环境信息、最小复现片段，或与写作指南、Word 格式模板的对照。
+欢迎通过 [Issue](https://github.com/bcacdwk/pku_thesis/issues) 报告问题，通过 Pull Request 提交改进。报告编译问题或格式偏差时，请使用对应的 Issue 模板，附上环境信息、最小复现片段，或与写作指南、Word 格式模板的对照。粘贴日志与截图前，请先删去其中的本机路径、姓名、学号与未公开的论文内容。
 
 ## 本地开发
 
@@ -88,11 +88,12 @@ python3 check.py --build   # 编译并检查交叉引用、文献、插图与日
 
 ## 发布流程
 
-版本号采用语义化版本（`主版本.次版本.修订号`）。以下三处必须一致：
+版本号采用语义化版本（`主版本.次版本.修订号`）。以下四处必须一致：
 
 1. `pkuthesis.cls` 中的 `\ProvidesClass{pkuthesis}[<YYYY/MM/DD> v<版本> Peking University thesis class]`；
 2. `CHANGELOG.md` 中对应的 `## <版本> - <YYYY-MM-DD>` 一节；
-3. git tag `v<版本>`。
+3. `.github/ISSUE_TEMPLATE/` 中两个模板的版本 placeholder；
+4. git tag `v<版本>`。
 
 发布步骤：
 
@@ -106,8 +107,8 @@ python3 check.py --build   # 编译并检查交叉引用、文献、插图与日
    pdftoppm -r 80 -png -singlefile -f <页码> -l <页码> main.pdf docs/preview-body
    ```
 
-4. 提交后推送 tag，GitHub Actions 编译通过后会创建 Release 并附上 `main.pdf`。
+4. 提交后推送 tag，GitHub Actions 编译通过后用 GitHub CLI（`gh`）创建 Release 并附上 `main.pdf`，Release 正文取 `CHANGELOG.md` 中与 tag 同版本的一节。
 
 ## 许可
 
-提交的贡献默认按 LaTeX Project Public License 1.3c 授权，与本作品相同（见 [README](README.md#许可证) 与 [LICENSE](LICENSE)）。
+提交的贡献默认按 LaTeX Project Public License 1.3c 或更新版本授权，与本作品相同（见 [README](README.md#许可证) 与 [LICENSE](LICENSE)）。

@@ -2,6 +2,10 @@ name: 格式问题
 description: 排版结果与写作指南或 2024 Word 模板不一致
 labels: [format]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        粘贴日志与截图前，请先删去其中的本机路径、姓名、学号与未公开的论文内容。
   - type: input
     id: rule
     attributes:
@@ -29,4 +33,4 @@ body:
     attributes:
       label: 类选项与模板版本
       description: '`\documentclass` 的选项，以及 `.build/main.log` 中 `Document Class: pkuthesis` 一行。'
-      placeholder: '[doctor]；2026/12/03 v1.0.0'
+      placeholder: '[doctor]；2026/12/03 v1.0.1'

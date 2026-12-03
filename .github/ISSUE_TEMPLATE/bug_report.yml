@@ -5,6 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        粘贴日志与截图前，请先删去其中的本机路径、姓名、学号与未公开的论文内容。
+
         提交前请先在仓库根目录运行 `python3 check.py --build`，并查看 README 的“常见问题”一节。
   - type: input
     id: os
@@ -38,7 +40,7 @@ body:
     attributes:
       label: 模板版本
       description: '见 `.build/main.log` 中 `Document Class: pkuthesis` 一行。'
-      placeholder: 2026/12/03 v1.0.0
+      placeholder: 2026/12/03 v1.0.1
   - type: textarea
     id: description
     attributes:
@@ -58,5 +60,5 @@ body:
     id: log
     attributes:
       label: 日志片段
-      description: '`.build/main.log` 中第一处错误前后的内容，或 `python3 check.py` 的输出。'
+      description: '`.build/main.log` 中第一处错误前后的内容，或 `python3 check.py` 的输出；在 Overleaf 上编译的，复制 Logs and output files 中原始日志（Raw logs）的相应内容。'
       render: text

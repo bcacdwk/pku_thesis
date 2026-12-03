@@ -1,6 +1,6 @@
 # 字体文件
 
-本目录存放模板使用的 12 个随 Microsoft Windows 提供的字体文件，取自 Windows 11 的 `C:\Windows\Fonts\`。仓库附带这些文件，克隆后无需安装字体即可编译，并且在 macOS、Windows、Linux 与 Overleaf 上得到相同的字形。
+本目录存放模板使用的 12 个随 Microsoft Windows 提供的字体文件，取自 Windows 11 的 `C:\Windows\Fonts\`。仓库附带这些文件，克隆后无需安装字体即可编译，并且在 macOS、Windows 与 Linux 上得到相同的字形。
 
 | 文件 | 字体 | 版本 | SHA-256 |
 |---|---|---|---|
@@ -35,18 +35,20 @@ Get-FileHash -Algorithm SHA256 fonts\*.tt?    # Windows PowerShell
 | 中文 | `simsun.ttc` `simhei.ttf` `simkai.ttf` `simfang.ttf` | SimSun、SimHei、KaiTi、FangSong | 宋体、黑体、楷体、仿宋 |
 
 1. 一族的文件在本目录中齐全时，整族使用这些文件。
-2. 缺少其中任何一个文件时，整族改用系统中已安装的同名字体（上表“系统字体名”一列）。
+2. 缺少其中任何一个文件时，整族改用系统中已安装的同名字体（上表“系统字体名”一列），并给出警告，写明缺少的文件。系统字体的版本可能与上表不同，字形可能与预期不一致。
 3. 系统中也没有时，编译报一条错误，写明这一族缺少哪些文件以及解决办法；编译以失败结束。
 
 模板不会改用 STSong、Fandol 等字形不同的字体排出结果，以免同一份源码在不同机器上得到不同的字形。
 
 ## 由 TeX 发行版提供的字体
 
-以下字体随 TeX Live、MacTeX、MiKTeX 与 Overleaf 发布，不在本目录中：
+以下字体随 TeX Live、MacTeX 与 MiKTeX 发布，不在本目录中：
 
 - 数学字体：TeX Gyre Termes Math（`texgyretermes-math.otf`，Times 风格）；`\mathcal`、`\mathscr` 及其粗体取自 XITS Math（`XITSMath-Regular.otf`、`XITSMath-Bold.otf`）。
 - 等宽字体：TeX Gyre Cursor（`texgyrecursor-*.otf`，Courier 风格），用于 `\texttt` 与代码；等宽文字中的汉字使用仿宋。
 
 ## 授权说明
 
-以上 12 个字体随 Microsoft Windows 提供，Times New Roman 与 Arial 的版权归 Monotype，宋体、黑体、楷体、仿宋的版权归北京中易电子，不在本仓库许可证范围内。仓库附带它们仅为保证编译结果与 2024 Word 模板字形一致；如果你的使用场景不允许，删除这些文件后模板会按上述第 2 步使用系统中已安装的同名字体。
+以上 12 个字体随 Microsoft Windows 提供，Times New Roman 与 Arial 的版权归 Monotype，宋体、黑体、楷体、仿宋的版权归北京中易电子，不在本仓库许可证范围内。这些字体的授权只允许在文档中嵌入与打印；本仓库附带它们未获权利人授权，仅供非营利、非商业的学术论文写作自用。权利人提出要求时，将立即从仓库中删除。
+
+不需要或不能使用这些文件时，删除它们，模板会按上述第 2 步改用系统中已安装的同名字体。

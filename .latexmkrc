@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: LPPL-1.3c
+# SPDX-License-Identifier: LPPL-1.3c+
 # Copyright (C) 2025-2026 邵瀚雍 (Hanyong Shao)
 #
 # latexmk 编译配置：XeLaTeX + BibTeX，中间文件放在 .build/。

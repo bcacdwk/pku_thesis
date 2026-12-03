@@ -20,7 +20,7 @@
 
 （3）责任者不超过 3 个时全部著录，超过 3 个时只著录前 3 个，其后中文文献加“等”，西文文献加“et al.”。BibTeX 中多位作者一律用 \texttt{and} 分隔，中文作者同样如此，如 \texttt{author = \{张恭庆 and 郭懋正\}}，“等”与“et al.”由样式自动添加。
 
-（4）个人著者姓在前、名在后，西文的名缩写为首字母。用汉语拼音书写的人名，姓全大写，名按 GB/T 7714—2015 可缩写为每个汉字拼音的首字母：在 BibTeX 中把姓直接写成大写，名的各音节用空格分开，如 \texttt{author = \{HE, Kai Ming\}}，输出为“HE K M”\ucite{he2016deep}。写作指南附录 A.4.4 要求拼音名字不缩写，需要保留全名时把整个姓名放在一对大括号内，如 \texttt{author = \{\{ZHENG Guangmei\}\}}，按原样输出为“ZHENG Guangmei”。
+（4）个人著者姓在前、名在后，西文著者的名由样式缩写为首字母，如“Drazin~P~G”。写作指南附录 A.4.4 规定，中国著者姓名的汉语拼音“名字不能缩写”；GB/T 7714—2015 则允许把名缩写为每个汉字拼音的首字母。本模板按写作指南著录全名，姓全大写：在 BibTeX 中把每个拼音姓名整体放进一对大括号，样式即按原样输出、不作缩写。如文献\ucite{he2016deep}写作 \texttt{author = \{\mbox{\{HE Kaiming\}} and \mbox{\{ZHANG Xiangyu\}} and \mbox{\{REN Shaoqing\}} and \mbox{\{SUN Jian\}}\}}，输出为“HE~Kaiming, ZHANG~Xiangyu, REN~Shaoqing, et~al.”。
 
 （5）西文题名按句首大写输出，需要保留大写的专有名词、缩写和化学式用大括号保护，如 \texttt{\{Couette\}}、\texttt{\{GaN\}}。译者写在 \texttt{translator} 字段，版次写在 \texttt{edition} 字段。
 

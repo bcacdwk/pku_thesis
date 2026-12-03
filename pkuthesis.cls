@@ -30,7 +30,7 @@
 %%
 
 \NeedsTeXFormat{LaTeX2e}[2022/11/01]
-\ProvidesClass{pkuthesis}[2026/12/03 v1.0.0 Peking University thesis class]
+\ProvidesClass{pkuthesis}[2026/12/03 v1.0.1 Peking University thesis class]
 
 
 %% ============================================================
@@ -42,8 +42,9 @@
 %%   master     — 硕士学位论文
 %%   anonymous  — 匿名评审版：\makecover 排匿名评阅封面，英文摘要页不排作者
 %%                与导师，PDF 元数据不写作者；可与 doctor、master 组合
-%%   oneside、openany、10pt、11pt、fontset=…、zihao=… 与学位论文的固定版式
-%%   冲突，给出警告后忽略；其余选项（如 draft）透传给 ctexbook 文档类。
+%%   oneside、openany、10pt、11pt、fontset=…、zihao=… 与本模板的固定版式冲突，
+%%   给出警告后忽略；其余选项（如 draft）透传给 ctexbook 文档类。双面版式与正文
+%%   小四号字依据写作指南，各部分从奇数页开始是本模板的做法（见第二部分）。
 %%
 
 \newif\ifpku@doctor
@@ -57,10 +58,10 @@
 \newcommand{\pku@ignoreoption}[1]{%
   \ClassWarningNoLine{pkuthesis}{#1，已忽略选项 \CurrentOption}%
 }
-\DeclareOption{oneside}{\pku@ignoreoption{学位论文固定为双面排版}}
-\DeclareOption{openany}{\pku@ignoreoption{学位论文各章固定从奇数页开始}}
-\DeclareOption{10pt}{\pku@ignoreoption{学位论文正文固定为小四号字}}
-\DeclareOption{11pt}{\pku@ignoreoption{学位论文正文固定为小四号字}}
+\DeclareOption{oneside}{\pku@ignoreoption{本模板按双面打印排版}}
+\DeclareOption{openany}{\pku@ignoreoption{本模板让各章及各部分从奇数页开始}}
+\DeclareOption{10pt}{\pku@ignoreoption{本模板正文固定为小四号字}}
+\DeclareOption{11pt}{\pku@ignoreoption{本模板正文固定为小四号字}}
 
 % \pku@ifoptionkey{<键名>}{<是>}{<否>}：当前选项是否形如“<键名>=…”
 \newcommand{\pku@ifoptionkey}[1]{%
@@ -68,8 +69,8 @@
   \ifin@\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
 }
 \DeclareOption*{%
-  \pku@ifoptionkey{fontset}{\pku@ignoreoption{学位论文的字体由文档类配置}}{%
-    \pku@ifoptionkey{zihao}{\pku@ignoreoption{学位论文正文固定为小四号字}}{%
+  \pku@ifoptionkey{fontset}{\pku@ignoreoption{字体由本模板配置}}{%
+    \pku@ifoptionkey{zihao}{\pku@ignoreoption{本模板正文固定为小四号字}}{%
       \PassOptionsToClass{\CurrentOption}{ctexbook}}}%
 }
 \ProcessOptions\relax
@@ -88,14 +89,14 @@
 %% ctexbook 提供中文排版支持，在 XeLaTeX 下加载 xeCJK 与 fontspec；本文档类的
 %% 字体配置依赖二者，因此只支持 XeLaTeX。fontset=none 表示不使用 ctex 预设的
 %% 字体方案，由本文档类自行配置字体。
-%% openright 使每个 \chapter 从奇数页开始（写作指南要求各部分从新的一页开始，本模板按
-%% 双面印刷排在奇数页）。
+%% twoside 对应写作指南第三章“除封面和原创性声明外，双面打印”。写作指南要求“每部分
+%% 从新的一页开始”，本模板用 openright 让每个 \chapter 从奇数页开始。
 %%
 
 \ifdefined\XeTeXrevision\else
   \ClassError{pkuthesis}{%
     本模板需要用 XeLaTeX 编译：请在仓库根目录运行 latexmk main.tex，\MessageBreak
-    或在 Overleaf 的 Menu 中把 Compiler 设为 XeLaTeX%
+    或把编辑器的编译器设为 XeLaTeX%
   }{编译配置见 .latexmkrc。}%
   \expandafter\@@end
 \fi
@@ -197,7 +198,7 @@
 %%
 %%   1. 一族的全部字体文件都在 fonts/ 中时，整族使用这些文件；
 %%   2. 否则整族使用系统中安装的同名字体（fontspec 对同一字体族只能统一按
-%%      文件名或按字体名加载，因此一族之内不混用两种来源）；
+%%      文件名或按字体名加载，因此一族之内不混用两种来源），并给出警告；
 %%   3. 二者均不可用时报错，不回退到 STSong、Fandol 等字形不同的字体。
 %%      报错后以 TeX 发行版自带的字体占位，只为避免连锁错误，编译仍以失败告终。
 %%
@@ -207,7 +208,7 @@
 
 % ---- 字体来源检测辅助命令 ----
 % \pku@iflocalfamily{<文件名列表>}{<齐全>}{<有缺失>}：列表中的文件是否都在 fonts/ 中；
-% 缺失的文件名记入 \pku@missingfonts，供报错使用。
+% 缺失的文件名记入 \pku@missingfonts，供报错与警告使用。
 \newcommand{\pku@iflocalfamily}[1]{%
   \def\pku@missingfonts{}%
   \@for\pku@fontfile:=#1\do{%
@@ -257,6 +258,16 @@
   }%
 }
 
+% \pku@font@fallbackwarning{<系统字体名>}：一族字体改用系统字体时给出警告（每族一条）
+\newcommand{\pku@font@fallbackwarning}[1]{%
+  \ClassWarningNoLine{pkuthesis}{%
+    fonts/ 中缺少 \pku@missingfonts，\MessageBreak
+    改用系统中安装的 #1。\MessageBreak
+    系统字体的版本可能与 fonts/ 中的不同，字形可能与预期不一致；\MessageBreak
+    建议把缺少的文件补齐到 fonts/（见 fonts/README.md）%
+  }%
+}
+
 % ---- 西文字体配置 ----
 % \pku@setlatinfamily{<设置命令>}{<系统字体名>}{<fonts/ 中的文件名前缀>}{<占位字体>}
 % fonts/ 中的四个文件按 Windows 字体的命名：<前缀>.ttf、<前缀>bd.ttf、<前缀>i.ttf、
@@ -271,7 +282,7 @@
       BoldItalicFont=#3bi
     ]%
   }{%
-    \pku@iffontloadable{#2}{#1{#2}}{%
+    \pku@iffontloadable{#2}{\pku@font@fallbackwarning{#2}#1{#2}}{%
       \pku@font@error{#2}%
       #1{#4}[
         Extension=.otf,
@@ -309,6 +320,7 @@
 }{%
   \newcommand{\pku@cjkfontoptions}{}%
   \pku@iffontloadable{SimSun,SimHei,KaiTi,FangSong}{%
+    \pku@font@fallbackwarning{SimSun、SimHei、KaiTi、FangSong}%
     \newcommand{\pku@font@songti}{SimSun}%
     \newcommand{\pku@font@heiti}{SimHei}%
     \newcommand{\pku@font@kaiti}{KaiTi}%
@@ -1089,12 +1101,49 @@
   \end{titlepage}
 }
 
+% 封面宽度检查：题目栏或信息栏某项的自然宽度超过列宽时，该格折行，封面可能排不下
+% 一页；此时给出警告，不缩放字号。题目栏（一号黑体，列宽 10.16cm）每行最多 11 个字，
+% 信息栏（三号仿宋，列宽 7.62cm）每项最多 13 个汉字。
+% \pku@checkcoverwidth{<字体>}{<内容>}{<列宽>}{<警告>}：内容的自然宽度超过列宽时给出警告
+\newcommand{\pku@checkcoverwidth}[4]{%
+  \settowidth{\@tempdima}{#1#2}%
+  \ifdim\@tempdima>#3\relax
+    \ClassWarning{pkuthesis}{#4}%
+  \fi
+}
+% \pku@checktitlewidth{<本行命令>}{<内容>}{<另一行命令>}
+\newcommand{\pku@checktitlewidth}[3]{%
+  \pku@checkcoverwidth{\typetitle}{#2}{10.16cm}{%
+    封面题目 \string#1 超出题目栏宽度，会折行，\MessageBreak
+    封面可能因此排不下一页。题目每行不超过 11 个字，\MessageBreak
+    请把部分文字移到 \string#3，或缩短题目%
+  }%
+}
+% \pku@checkinfowidth{<栏目名>}{<命令>}{<内容>}
+\newcommand{\pku@checkinfowidth}[3]{%
+  \pku@checkcoverwidth{\typecoverinfo}{#3}{7.62cm}{%
+    封面信息栏“#1”（\string#2）超出栏宽，会折行，\MessageBreak
+    封面可能因此排不下一页。信息栏每项不超过 13 个汉字，\MessageBreak
+    请缩短内容%
+  }%
+}
+
 % 正式封面。信息栏与题目栏的列宽取自 2024 Word 模板的封面表格：
 %   题目栏：自版心左边缘缩进 1.25cm；“题目：”列宽 2.37cm，题目列宽 10.16cm
 %   信息栏：自版心左边缘缩进 1.75cm；标签列宽 2.81cm，内容列宽 7.62cm
 %   两列之间空 0.19cm；内容居中写在 0.75pt 下划线上
 % 各块之间的竖直间距可压缩，启用副导师、联合导师时封面仍为一页。
 \newcommand{\pku@makeformalcover}{%
+  \pku@checktitlewidth{\ctitlefirstline}{\pku@ctitlefirstline}{\ctitlesecondline}%
+  \pku@checktitlewidth{\ctitlesecondline}{\pku@ctitlesecondline}{\ctitlefirstline}%
+  \pku@checkinfowidth{姓名}{\cauthor}{\pku@cauthor}%
+  \pku@checkinfowidth{学号}{\cnumber}{\pku@cnumber}%
+  \pku@checkinfowidth{院系}{\caffiliation}{\pku@caffiliation}%
+  \pku@checkinfowidth{专业}{\csubject}{\pku@csubject}%
+  \pku@checkinfowidth{研究方向}{\cresearchfield}{\pku@cresearchfield}%
+  \pku@checkinfowidth{导师姓名}{\csupervisor}{\pku@csupervisor}%
+  \pku@checkinfowidth{副指导教师}{\cassosupervisor}{\pku@cassosupervisor}%
+  \pku@checkinfowidth{联合导师}{\ccosupervisor}{\pku@ccosupervisor}%
   \setlength{\arrayrulewidth}{0.75pt}%
   \vspace*{8pt}%
   {\centering
@@ -1126,9 +1175,9 @@
   {\centering\typecoverdate \pku@cdate\par}%
 }
 
-% 匿名评阅封面：版式按研究生院《博士学位论文匿名评阅论文封面(2024)》，各行基线位置按
-% 该 Word 文件实测，底部说明文字照录原文。研究生院只发布了博士版，master 选项下把
-% 标题与说明文字中的“博士”换成“硕士”。
+% 匿名评阅封面：版式按研究生院《博士学位论文匿名评阅论文封面(2024)》（见 docs/），各行
+% 基线位置按该 Word 文件实测，底部说明文字照录研究生院原件。研究生院只发布了博士版，
+% master 选项下把标题与说明文字中的“博士”换成“硕士”。
 % \lineskiplimit 取 -\maxdimen，使相邻两行的基线距严格等于 \baselineskip；额外的段距用
 % \vspace 给出并可压缩，题目较长时封面仍为一页。左对齐的字段与说明文字距纸边 3.0cm
 % （版心左缘再缩进 0.4cm），同 Word 文件的左页边距。说明文字固定在页面底部，不用
@@ -1157,9 +1206,10 @@
    {\centering\pku@degreetypeline\par}%
    \vspace{93.6bp minus 62.4bp}%
    {\centering\pku@cdate@year\hspace{0.2em}年\hspace{0.5em}\pku@cdate@month\hspace{0.2em}月\par}}%
-  % --- 说明文字：宋体小五，固定行距 15bp；说明线底边距首行基线 16.5bp，
-  %     末行基线距版心底边 32.54bp（即距纸边 738.48bp）。折行同 Word 文件：xeCJK 的
-  %     标点挤压比 Word 略紧，第 2 段在“文献综述、”后用 \linebreak 断行，否则多排一字 ---
+  % --- 说明文字：宋体小五，固定行距 15bp；说明线底边距首行基线
+  %     16.5bp，末行基线距版心底边 17.55bp（即距纸边 753.47bp）。折行同原件：xeCJK
+  %     去掉行首开括号与行末冒号的空白，第 2 段第 3 行能多排“意：”，因此在“注”后
+  %     用 \linebreak 断行 ---
   \vfill
   {\leftskip0.4cm \rightskip6bp \songti\fontsize{9bp}{15bp}\selectfont
    \rule{2in}{0.5bp}\par
@@ -1168,14 +1218,13 @@
    匿名评审的\pku@degree@name 学位论文使用统一格式的封页；字体、字号与排版格式、
    幅面大小应与正式论文相同，评阅后的学位论文可重新装订，制作成正式格式论文。\par
    \hspace*{1em}匿名评审的\pku@degree@name 学位论文内容应包含以下内容：①与封页统一格式的扉页；
-   ②中文摘要（3-5个关键词，一页为宜）；
+   ②中文摘要（大约300～500字，3-5个关键词，一页为宜）；
    ③英文摘要（内容与中文摘要相同，3-5个关键词，一页为宜）；
-   ④目录；⑤正文（包括文献综述、\linebreak
-   引言、注释和结论）；
-   ⑥参考文献；⑦与论文相关而不带有个人色彩的学术内容的附件。
-   注意：论文中不可包含致谢、攻读\pku@degree@name 期间发表论文目录、随感、杂论等任何
+   ④目录；⑤正文（包括文献综述、引言、注释和结论）；
+   ⑥参考文献；⑦与论文相关而不带有个人色彩的学术内容的附件。注\linebreak
+   意：论文中不可包含致谢、攻读\pku@degree@name 期间发表论文目录、随感、杂论等任何
    透露本文作者和导师姓名的信息。\par}%
-  \vspace{\dimexpr 32.54bp-\prevdepth\relax}%
+  \vspace{\dimexpr 17.55bp-\prevdepth\relax}%
 }
 \newcommand{\pku@anonymousfield}[2]{%
   \hangindent=\dimexpr0.4cm+5em\relax
@@ -1376,14 +1425,24 @@
 %% 按惯例最后加载。hidelinks 去掉链接的颜色与边框，链接仍可点击。
 %%
 %% 参考文献样式 pkuthesis-numerical.bst（gbt7714-numerical 的修改版）、标题与
-%% 字号均由本类设置，main.tex 中只写 \bibliography{...}。
+%% 字号均由本类设置，main.tex 中只写 \bibliography{...}；在 main.tex 中写的
+%% \bibliographystyle 给出警告后忽略。
 %%
 
 \RequirePackage[sort]{gbt7714}
 
 % natbib 按样式名设置引用格式：顺序编码制，上标方括号
 \@namedef{bibstyle@pkuthesis-numerical}{\bibpunct{[}{]}{,}{s}{,}{\textsuperscript{,}}}
-\AtBeginDocument{\bibliographystyle{pkuthesis-numerical}}
+% 样式由本类在 \begin{document} 处写入 .aux。.aux 中有两条 \bibstyle 时 BibTeX 报错，
+% 因此用户写的 \bibliographystyle（常见于从其他模板复制的 main.tex）只给出警告。
+\let\pku@bibliographystyle\bibliographystyle
+\renewcommand{\bibliographystyle}[1]{%
+  \ClassWarning{pkuthesis}{%
+    参考文献样式由文档类设置为 pkuthesis-numerical，\MessageBreak
+    已忽略 \string\bibliographystyle{#1}，请删去这一行%
+  }%
+}
+\AtBeginDocument{\pku@bibliographystyle{pkuthesis-numerical}}
 
 % 参考文献表：五号，固定行距 16 磅，条目段前 3 磅；孤行控制同正文
 \renewcommand{\bibfont}{\typebib}

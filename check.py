@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LPPL-1.3c
+# SPDX-License-Identifier: LPPL-1.3c+
 # Copyright (C) 2025-2026 邵瀚雍 (Hanyong Shao)
 """论文源码自检：交叉引用、文献引用、插图文件与编译日志。
 
@@ -9,19 +9,25 @@
     python3 check.py --no-log   只做静态检查
 
 检查项（计入问题数）：
-    1. \\ref 等引用的 label 是否存在，label 是否重复定义
-    2. \\bibliography 列出的 bib 文件是否存在、是否为 UTF-8 编码；\\cite 等引用的
-       key 是否在其中；bib 中是否有重复的 key（与 BibTeX 一样不区分大小写）
-    3. \\includegraphics、\\includepdf 引用的文件是否存在
-    4. 编译日志中的错误、缺字、未定义引用、重复 label、缺失文件；bibtex 的警告与错误
+    1. \\input、\\include 的 tex 文件是否存在、是否为 UTF-8 编码
+    2. \\ref 等引用的 label 是否存在，label 是否重复定义
+    3. \\bibliography 列出的 bib 文件是否存在、是否为 UTF-8 编码，条目的键后是否误用
+       全角逗号；\\cite 等引用的 key 是否在其中；bib 中是否有重复的 key（与 BibTeX
+       一样不区分大小写）
+    4. \\includegraphics、\\includepdf 引用的文件是否存在
+    5. 编译日志中的错误、缺字、未定义引用、重复 label、缺失文件；bibtex 的警告与错误
+       （相同的只计一次）
+    1、4 中用 \\ 分隔目录的路径（如 chapters\\chap01）报告为缺失，并提示改用 /。
 
 提示项（不计入问题数）：
-    5. 源文件中的 \\yellowmark、\\yellowmarkpar 与红字（\\color{red}、\\textcolor{red}）
-    6. 图片目录中未被插入的图片与非图片文件
-    7. 编译日志中的 Overfull 与字体替换（Font shape … undefined）
+    6. 源文件中的 \\yellowmark、\\yellowmarkpar 与红字（\\color{red}、\\textcolor{red}）
+    7. 图片目录中未被插入的图片与非图片文件
+    8. 编译日志中的 Overfull、字体替换（Font shape … undefined）与 pkuthesis 的警告（如封面
+       字段超宽、改用系统字体）；全文尚无引用时 bibtex 的“I found no \\citation commands”
 
-从 main.tex 出发，只检查经 \\input / \\include 引入的文件；注释掉的内容不计，
-\\ifpkuanonymous 的两个分支都计入。
+从 main.tex 出发，只检查经 \\input / \\include 引入的文件；注释掉的内容与 \\iffalse … \\fi
+中的内容不计，\\ifpkuanonymous 的两个分支都计入。插图搜索路径取各文件中 \\graphicspath
+所列目录的并集，都没有时为 figures/。
 
 退出码：0 未发现问题；1 发现问题或编译失败；2 脚本自身出错或用法错误。
 """
@@ -69,12 +75,19 @@ RE_CITE = re.compile(
     r"\s*(?:\[[^\]]*\]\s*)*\{([^}]+)\}"
 )
 RE_BIBLIOGRAPHY = re.compile(r"\\bibliography\s*\{([^}]+)\}")
-RE_BIBKEY = re.compile(r"^\s*@(\w+)\s*[{(]\s*([^,\s]+)\s*,", re.MULTILINE)
+# 第三组为键后的逗号；全角逗号“，”是常见笔误，BibTeX 不认
+RE_BIBKEY = re.compile(r"^\s*@(\w+)\s*[{(]\s*([^,，\s]+)\s*([,，])", re.MULTILINE)
 RE_GRAPHICS = re.compile(
     r"\\(?:includegraphics|includepdf)\*?\s*(?:\[[^\]]*\]\s*)*\{((?:[^{}]|\{[^{}]*\})+)\}"
 )
 RE_GRAPHICSPATH = re.compile(r"\\graphicspath\s*\{((?:\s*\{[^}]*\})+)\s*\}")
 RE_MARKER = re.compile(r"\\yellowmark(?:par)?(?![A-Za-z@])|\\(?:textcolor|color)\s*\{red\}")
+# 控制序列：控制词（\iffalse）或控制符（\\、\%）
+RE_CS = re.compile(r"\\(?:[A-Za-z@]+|.)", re.DOTALL)
+# \let\ifdraft\iffalse 中的 \iffalse 只是被赋值，不是条件
+RE_LET_TARGET = re.compile(r"\\let\s*\\[A-Za-z@]+\s*=?\s*$")
+
+SLASH_HINT = "（请用 / 分隔路径）"
 
 
 def rel(path: Path) -> str:
@@ -155,12 +168,47 @@ def strip_line(line: str) -> str:
     return "".join(out)
 
 
-def read_tex(path: Path) -> str:
-    """读取 tex 文件，去掉注释与抄录环境的正文；保留换行，行号与原文件一致。"""
+def read_utf8(path: Path) -> tuple[str, bool]:
+    """按 UTF-8（可带 BOM）读取文件，返回文本与是否为合法 UTF-8；不合法的字节替换为 U+FFFD。"""
+    data = path.read_bytes()
+    try:
+        return data.decode("utf-8-sig"), True
+    except UnicodeDecodeError:
+        return data.decode("utf-8", errors="replace"), False
+
+
+def drop_iffalse(text: str) -> str:
+    """把 \\iffalse 到与之配对的 \\fi（或同层的 \\else）之间的内容换成空白，保留换行。
+
+    其间的 \\if… 按嵌套的条件计数；找不到配对的 \\fi 时（如其间有 \\ifthenelse 这类
+    不需要 \\fi 的命令）不作处理。
+    """
+    out: list[str] = []
+    done = 0     # text[:done] 已写入 out
+    start = -1   # 正在跳过的 \iffalse 的位置，-1 表示不在跳过中
+    depth = 0
+    for m in RE_CS.finditer(text):
+        name = m.group()
+        if start < 0:
+            if name == "\\iffalse" and not RE_LET_TARGET.search(text, max(0, m.start() - 80), m.start()):
+                start, depth = m.start(), 0
+        elif name.startswith("\\if"):
+            depth += 1
+        elif name == "\\fi" and depth:
+            depth -= 1
+        elif name in ("\\fi", "\\else") and not depth:
+            out += [text[done:start], re.sub(r"[^\n]+", " ", text[start:m.end()])]
+            done, start = m.end(), -1
+    out.append(text[done:])
+    return "".join(out)
+
+
+def strip_tex(text: str) -> str:
+    """去掉 tex 源码中的注释、抄录环境的正文与 \\iffalse … \\fi；保留换行，行号与原文件一致。"""
     lines: list[str] = []
     verbatim_end = ""      # 正处于抄录环境中时，为该环境的 \end{…}
     options_open = False   # 抄录环境的可选参数跨行、尚未闭合
-    for raw in path.read_text(encoding="utf-8", errors="replace").splitlines():
+    for raw in text.splitlines():
         if verbatim_end and not options_open:
             pos = raw.find(verbatim_end)
             if pos < 0:
@@ -181,7 +229,7 @@ def read_tex(path: Path) -> str:
                     rest = line[m.end():].lstrip()
                     options_open = rest.startswith("[") and "]" not in rest
         lines.append(line)
-    return "\n".join(lines)
+    return drop_iffalse("\n".join(lines))
 
 
 def resolve_tex(name: str) -> Path:
@@ -194,14 +242,25 @@ def collect_sources(report: Report) -> dict[Path, Source]:
     """从 main.tex 出发，按 \\input / \\include 递归收集参与编译的 tex 文件。"""
     sources: dict[Path, Source] = {}
     missing: list[str] = []
+    not_utf8: list[str] = []
 
     def visit(path: Path) -> None:
         if path in sources:
             return
-        src = sources[path] = Source(path, read_tex(path))
+        text, utf8 = read_utf8(path)
+        if not utf8:
+            not_utf8.append(f"{rel(path)} 不是 UTF-8 编码，其中的中文会乱码；请另存为 UTF-8")
+        src = sources[path] = Source(path, strip_tex(text))
         for m in RE_INCLUDE.finditer(src.text):
             name = m.group(1).strip()
-            if not name or "\\" in name or "#" in name:
+            if not name or "#" in name:
+                continue
+            if "\\" in name:
+                # 含宏的名称无法静态解析；不以 \ 开头、把 \ 换成 / 后能找到文件的，是用 \ 分隔了路径
+                target = resolve_tex(name.replace("\\", "/"))
+                if not name.startswith("\\") and target.is_file():
+                    missing.append(f"{name}  ← {src.loc(m.start())}{SLASH_HINT}")
+                    visit(target)
                 continue
             target = resolve_tex(name)
             if target.is_file():
@@ -214,6 +273,7 @@ def collect_sources(report: Report) -> dict[Path, Source]:
     else:
         missing.append(rel(MAIN))
     report.section("缺失的 tex 文件", missing)
+    report.section("tex 文件编码", not_utf8, ok="均为 UTF-8")
     return sources
 
 
@@ -262,15 +322,17 @@ def check_cites(sources: dict[Path, Source], bibs: dict[Path, Loc], report: Repo
         if not path.is_file():
             problems.append(f"{rel(path)} 不存在  ← {origin}")
             continue
-        data = path.read_bytes()
-        try:
-            text = data.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            text = data.decode("utf-8", errors="replace")
+        text, utf8 = read_utf8(path)
+        if not utf8:
             problems.append(f"{rel(path)} 不是 UTF-8 编码，文献中的中文会乱码；请另存为 UTF-8")
         src = Source(path, text)
-        entries += [(m.group(2), src.loc(m.start())) for m in RE_BIBKEY.finditer(text)
-                    if m.group(1).lower() not in {"comment", "string", "preamble"}]
+        for m in RE_BIBKEY.finditer(text):
+            if m.group(1).lower() in {"comment", "string", "preamble"}:
+                continue
+            key, loc = m.group(2), src.loc(m.start(2))
+            entries.append((key, loc))
+            if m.group(3) != ",":
+                problems.append(f"条目 {key} 的键后使用了全角逗号，应为半角逗号  ← {loc}")
     if cites and not bibs:
         problems.append("源文件中有文献引用，但没有 \\bibliography{…}")
     report.section("bib 文件", problems, ok="、".join(map(rel, bibs)) or "无")
@@ -295,11 +357,10 @@ def check_cites(sources: dict[Path, Source], bibs: dict[Path, Loc], report: Repo
 
 
 def graphics_dirs(sources: dict[Path, Source]) -> list[Path]:
-    """插图搜索路径：main.tex 中的 \\graphicspath，没有时为 figures/；另加仓库根目录。"""
-    main = sources.get(MAIN)
-    m = RE_GRAPHICSPATH.search(main.text) if main else None
-    dirs = re.findall(r"\{([^}]*)\}", m.group(1)) if m else [DEFAULT_GRAPHICS_DIR]
-    return list(dict.fromkeys([*((ROOT / d).resolve() for d in dirs), ROOT]))
+    """插图搜索路径：各源文件中 \\graphicspath 所列目录的并集，都没有时为 figures/；另加仓库根目录。"""
+    dirs = [d for src in sources.values() for m in RE_GRAPHICSPATH.finditer(src.text)
+            for d in re.findall(r"\{([^}]*)\}", m.group(1))]
+    return list(dict.fromkeys([*((ROOT / d).resolve() for d in dirs or [DEFAULT_GRAPHICS_DIR]), ROOT]))
 
 
 def resolve_image(name: str, dirs: list[Path]) -> Path | None:
@@ -313,31 +374,39 @@ def resolve_image(name: str, dirs: list[Path]) -> Path | None:
 
 def check_figures(sources: dict[Path, Source], report: Report) -> None:
     dirs = graphics_dirs(sources)
-    refs = list(scan(sources.values(), RE_GRAPHICS, split=False))
+    files = list(sources.values())
     if CLS.is_file():
-        refs += scan([Source(CLS, read_tex(CLS))], RE_GRAPHICS, split=False)
+        files.append(Source(CLS, strip_tex(read_utf8(CLS)[0])))
 
     used: set[Path] = set()
     missing = []
-    for name, loc in refs:
-        name = name.replace("{", "").replace("}", "")
-        found = resolve_image(name, dirs)
-        if found:
-            used.add(found)
-        else:
-            missing.append(f"{name}  ← {loc}")
-
-    unused, others = [], []
-    for d in dirs:
-        if d == ROOT or ROOT not in d.parents or not d.is_dir():
-            continue
-        for f in sorted(d.rglob("*")):
-            if not f.is_file() or f.name.startswith("."):
+    for src in files:
+        for m in RE_GRAPHICS.finditer(src.text):
+            name = m.group(1).strip().replace("{", "").replace("}", "")
+            if not name or "#" in name:
                 continue
-            if f.suffix.lower() not in IMAGE_EXTS:
-                others.append(rel(f))
-            elif f.resolve() not in used:
-                unused.append(rel(f))
+            if "\\" in name:
+                # 含宏的名称无法静态解析，只识别用 \ 分隔目录的路径（同 collect_sources）
+                found = None if name.startswith("\\") else resolve_image(name.replace("\\", "/"), dirs)
+                if found:
+                    used.add(found)
+                    missing.append(f"{name}  ← {src.loc(m.start())}{SLASH_HINT}")
+                continue
+            found = resolve_image(name, dirs)
+            if found:
+                used.add(found)
+            else:
+                missing.append(f"{name}  ← {src.loc(m.start())}")
+
+    # 搜索路径可能互相包含（figures/ 与 figures/chap3/），每个文件只列一次
+    listed = {f for d in dirs if d != ROOT and ROOT in d.parents and d.is_dir()
+              for f in d.rglob("*") if f.is_file() and not f.name.startswith(".")}
+    unused, others = [], []
+    for f in sorted(listed):
+        if f.suffix.lower() not in IMAGE_EXTS:
+            others.append(rel(f))
+        elif f.resolve() not in used:
+            unused.append(rel(f))
 
     report.section("找不到文件的插图", missing)
     report.section("图片目录中未被插入的图片（仅提示）", unused, warn=False)
@@ -365,6 +434,10 @@ LOG_HINTS = [
     ("字体替换", re.compile(r"Font shape `[^']+' undefined")),
 ]
 RE_BLG = re.compile(r"^Warning--|didn't find|---line \d+ of file|^I (?:couldn't open|found no)")
+RE_BLG_NO_CITATION = re.compile(r"^I found no \\citation commands")
+
+CLASS_WARNING = "Class pkuthesis Warning: "
+CLASS_WARNING_CONT = "(pkuthesis)"
 
 RE_LOG_MSG_START = re.compile(r"^(?:LaTeX |Package |Class |! |\./|\(|\)|<|\[|Overfull|Underfull|File:)")
 
@@ -378,6 +451,21 @@ def unwrap_log(text: str) -> list[str]:
         else:
             out.append(line)
     return out
+
+
+def class_warnings(lines: list[str]) -> list[str]:
+    """文档类 pkuthesis 的警告；以“(pkuthesis)”开头的续行接到同一条中，相同的只列一次。"""
+    hits: list[str] = []
+    inside = False
+    for line in lines:
+        if line.startswith(CLASS_WARNING):
+            hits.append(line[len(CLASS_WARNING):].strip())
+            inside = True
+        elif inside and line.startswith(CLASS_WARNING_CONT):
+            hits[-1] += line[len(CLASS_WARNING_CONT):].strip()
+        else:
+            inside = False
+    return list(dict.fromkeys(hits))
 
 
 def check_log(sources: dict[Path, Source], bibs: dict[Path, Loc], report: Report) -> None:
@@ -395,10 +483,17 @@ def check_log(sources: dict[Path, Source], bibs: dict[Path, Loc], report: Report
             hits = list(dict.fromkeys(l.strip() for l in lines if pattern.search(l)))
             suffix = "" if warn else "（仅提示）"
             report.section(f"编译日志：{title}{suffix}", hits, warn=warn)
+    report.section("编译日志：pkuthesis 警告（仅提示）", class_warnings(lines), warn=False)
 
     if BLG.is_file():
         blg = BLG.read_text(encoding="utf-8", errors="replace").splitlines()
-        report.section("bibtex 警告与错误", [l.strip() for l in blg if RE_BLG.search(l)])
+        hits = list(dict.fromkeys(l.strip() for l in blg if RE_BLG.search(l)))
+        # 全文还没有引用时 bibtex 报“I found no \citation commands”，latexmk 不视为失败
+        no_cite = [l for l in hits if RE_BLG_NO_CITATION.match(l)]
+        report.section("bibtex 警告与错误", [l for l in hits if l not in no_cite])
+        if no_cite:
+            report.section("参考文献表（仅提示）",
+                           ["尚无引用，参考文献表为空；写出第一条 \\cite 并重新编译后此提示即消失"], warn=False)
 
 
 # ---------------------------------------------------------------- 入口

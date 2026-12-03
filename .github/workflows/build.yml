@@ -18,9 +18,12 @@ jobs:
       matrix:
         image: ['texlive/texlive:latest', 'texlive/texlive:TL2023-historic']
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Ensure python3
         run: command -v python3 || (apt-get update && apt-get install -y --no-install-recommends python3)
       - name: Compile
@@ -41,9 +44,12 @@ jobs:
       matrix:
         option: [master, anonymous]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container: texlive/texlive:latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Compile
         run: latexmk -usepretex='\PassOptionsToClass{${{ matrix.option }}}{pkuthesis}' -jobname=main-${{ matrix.option }} main.tex
 
@@ -51,12 +57,45 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [build, variants]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v8
         with:
           name: main-pdf
-      - uses: softprops/action-gh-release@v3
-        with:
-          files: main.pdf
+          path: ${{ runner.temp }}/dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Release 正文取 CHANGELOG.md 中与 tag 同版本的一节（从“## <版本> - <日期>”到下一个二级标题之前）
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v ver="${GITHUB_REF_NAME#v}" '
+            /^## / {
+              if (found) exit
+              if (($2 "") == ver) found = 1
+              next
+            }
+            !found { next }
+            NF == 0 { if (printed) blank++; next }
+            {
+              while (blank > 0) { print ""; blank-- }
+              print
+              printed = 1
+            }
+          ' CHANGELOG.md > "$notes"
+          if [ ! -s "$notes" ]; then
+            echo "更新内容见 [CHANGELOG.md]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md)。" > "$notes"
+          fi
+          # 同名 Release 已存在时只上传并覆盖附件，正文保持不变
+          pdf="$RUNNER_TEMP/dist/main.pdf"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$pdf" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$pdf" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$notes"
+          fi
