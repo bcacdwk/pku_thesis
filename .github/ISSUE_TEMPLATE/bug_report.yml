@@ -40,7 +40,7 @@ body:
     attributes:
       label: 模板版本
       description: '见 `.build/main.log` 中 `Document Class: pkuthesis` 一行。'
-      placeholder: 2026/12/03 v1.0.1
+      placeholder: 2026/12/03 v1.0.2
   - type: textarea
     id: description
     attributes:

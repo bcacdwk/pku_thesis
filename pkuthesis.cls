@@ -30,7 +30,7 @@
 %%
 
 \NeedsTeXFormat{LaTeX2e}[2022/11/01]
-\ProvidesClass{pkuthesis}[2026/12/03 v1.0.1 Peking University thesis class]
+\ProvidesClass{pkuthesis}[2026/12/03 v1.0.2 Peking University thesis class]
 
 
 %% ============================================================
