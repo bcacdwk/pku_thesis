@@ -33,4 +33,4 @@ body:
     attributes:
       label: 类选项与模板版本
       description: '`\documentclass` 的选项，以及 `.build/main.log` 中 `Document Class: pkuthesis` 一行。'
-      placeholder: '[doctor]；2026/12/03 v1.0.2'
+      placeholder: '[doctor]；2026/12/03 v1.1.0'

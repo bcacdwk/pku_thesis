@@ -55,11 +55,14 @@
 \appendix
 \include{backmatter/appendix-a}
 
-% 后置部分：在学期间发表论文与申请专利情况、致谢、原创性声明
+% 后置部分：在学期间发表论文与申请专利情况、致谢、人工智能使用声明（可选）、原创性声明
 \backmatter
 \ifpkuanonymous\else
   \include{backmatter/publications}
   \include{backmatter/acknowledgements}
+  % 人工智能使用声明：学校尚未统一要求，默认不排；需要时取消注释，并按实际情况填写该文件。
+  % 相关规定见 docs/人工智能工具使用规范.md。
+  % \include{backmatter/ai-statement}
   % 原创性声明：默认排出不签字的声明页。提交终稿时：
   %   1. 向门户上传论文主体（封面至致谢）：注释掉 \include{backmatter/originality}；
   %   2. 签字扫描件等附件：直接合并成一个 PDF 另行提交，不经 LaTeX；

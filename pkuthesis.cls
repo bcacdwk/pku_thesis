@@ -30,7 +30,7 @@
 %%
 
 \NeedsTeXFormat{LaTeX2e}[2022/11/01]
-\ProvidesClass{pkuthesis}[2026/12/03 v1.0.2 Peking University thesis class]
+\ProvidesClass{pkuthesis}[2026/12/03 v1.1.0 Peking University thesis class]
 
 
 %% ============================================================
@@ -1385,6 +1385,90 @@
   }%
 }{%
   \endlist
+}
+
+% \aitool[<参数设置>]{<名称、版本号与官方网址>}{<使用环节与具体用途>}{<验证过程>}
+% \makeaistatement
+%
+% 学位论文使用人工智能工具声明（可选）。内容依据中国学位与研究生教育学会《规范研究生
+% 学位论文与实践成果中人工智能工具使用指南》（2026）第七条，文字依据随其发布的声明参考
+% 模板：标题与正文中的“学位论文（实践成果报告）”写作“学位论文”，第 1 项按第七条逐项
+% 列出工具、使用环节与用途、参数设置和验证过程。每个 \aitool 登记一个工具，
+% \makeaistatement 排出声明；没有登记工具时排“未使用人工智能工具声明”。
+% 标题另起奇数页并入目录，各页保留页眉、不显示页码；字号、行距与签名行同原创性声明页。
+% 小标题与其后内容、末段与签名行不跨页拆开。
+\newcommand{\pku@aitool@list}{}
+\newcounter{pku@aitool@count}
+\newif\ifpku@aistatement@done
+\newcommand{\aitool}[4][]{%
+  \ifpku@aistatement@done
+    \ClassWarning{pkuthesis}{%
+      \string\aitool\space 写在 \string\makeaistatement\space 之后，\MessageBreak
+      没有排入人工智能使用声明%
+    }%
+  \fi
+  \stepcounter{pku@aitool@count}%
+  \g@addto@macro\pku@aitool@list{\pku@aitool@item{#1}{#2}{#3}{#4}}%
+}
+\newcounter{pku@aitool}
+\newcommand{\pku@aitool@item}[4]{%
+  \item 工具：#2\par\nobreak
+  使用环节与用途：#3\par
+  \if\relax\detokenize{#1}\relax\else 参数设置：#1\par\fi
+  验证过程：#4\par
+}
+\newcommand{\pku@aistatement@heading}[1]{%
+  \par\vspace{6pt}%
+  \noindent{\bfseries #1}\par\nobreak\@afterheading
+}
+\newcommand{\makeaistatement}{%
+  \global\pku@aistatement@donetrue
+  \ifnum\value{pku@aitool@count}=\z@
+    \def\pku@aistatement@title{研究生学位论文未使用人工智能工具声明}%
+  \else
+    \def\pku@aistatement@title{研究生学位论文使用人工智能工具声明}%
+  \fi
+  \cleardoublepage
+  \begingroup
+  \pagestyle{pkudeclaration}%
+  \phantomsection
+  \addcontentsline{toc}{chapter}{\pku@aistatement@title}%
+  \chapter*{\pku@aistatement@title}%
+  \markboth{\pku@aistatement@title}{}%
+  \thispagestyle{pkudeclaration}%
+  \begin{pkudeclarationpage}[23.4pt]
+  \ifnum\value{pku@aitool@count}=\z@
+    本学位论文的研究与撰写过程未使用任何生成式人工智能工具（指能够根据提示自动生成文本、代码、图表等内容的大模型及其衍生工具）。\par
+    所有内容均基于个人研究、文献阅读及实验数据完成，本人承诺符合学术诚信要求，论文中不存在任何人工智能辅助生成内容。违反本声明所产生的责任与后果，由本人独立承担。\par
+  \else
+    本学位论文的研究与撰写过程，使用了生成式人工智能辅助工具。现按照要求披露如下：\par
+    \pku@aistatement@heading{1.\enskip 使用的生成式人工智能工具及用途}
+    % 编号宽度：两个全角括号共 2em，加最大编号的数字宽度
+    \begin{list}{（\arabic{pku@aitool}）}{%
+      \usecounter{pku@aitool}%
+      \settowidth{\labelwidth}{\arabic{pku@aitool@count}}%
+      \addtolength{\labelwidth}{2em}%
+      \setlength{\labelsep}{0pt}%
+      \setlength{\leftmargin}{\labelwidth}%
+      \addtolength{\leftmargin}{2em}%
+      \setlength{\topsep}{0pt}%
+      \setlength{\partopsep}{0pt}%
+      \setlength{\itemsep}{0pt}%
+      \setlength{\parsep}{0pt}%
+      \renewcommand{\makelabel}[1]{##1\hfil}%
+    }%
+    \pku@aitool@list
+    \end{list}
+    \pku@aistatement@heading{2.\enskip 使用边界与责任说明}
+    本学位论文的核心观点、研究设计、实验方案、论证过程均由本人独立完成；人工智能生成内容均经过本人人工审核、修改与验证，并对其内容负责。本人对论文全部内容的原创性、真实性、学术规范性承担全部责任，不存在由人工智能代写、伪造等学术不端行为。\par
+    \pku@aistatement@heading{3.\enskip 承诺}
+    本人承诺人工智能工具在学位论文中的使用符合国家相关法律法规及学校具体细则要求，不存在不当使用行为，愿意接受审查与监督，并独立承担相应责任和后果。\par
+  \fi
+  \nobreak\vspace{24pt}%
+  \noindent\hspace*{12.5em}作者签名：\hspace{5em}日期：\hspace{2.5em}年\hspace{1.5em}月\hspace{1.5em}日
+  \end{pkudeclarationpage}
+  \clearpage
+  \endgroup
 }
 
 
